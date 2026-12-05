@@ -118,5 +118,13 @@
     "value": 90,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/godforged.webp"
+  },
+  {
+    "id": "1796489468628",
+    "name": "Body Fragment",
+    "rarity": "divino",
+    "value": 60,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/core-fragment.webp"
   }
 ]
