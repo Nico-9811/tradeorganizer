@@ -374,5 +374,13 @@
     "value": 3,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/Female%20Shard.webp"
+  },
+  {
+    "id": "1796493520343",
+    "name": "Attack Shard",
+    "rarity": "lendario",
+    "value": 3,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/Attack%20Shard.webp"
   }
 ]
