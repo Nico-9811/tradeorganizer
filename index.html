@@ -556,7 +556,15 @@
 
             const filtered = globalCatalog
                 .filter(item => item.name.toLowerCase().includes(query))
-                .sort((a, b) => (RARITY_CONFIG[b.rarity]?.weight || 1) - (RARITY_CONFIG[a.rarity]?.weight || 1));
+                .sort((a, b) => {
+                    const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
+                    const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
+                    if (weightB !== weightA) return weightB - weightA;
+                    const keysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
+                    const keysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
+                    if (keysB !== keysA) return keysB - keysA;
+                    return a.name.localeCompare(b.name);
+                });
 
             if (filtered.length === 0) {
                 container.innerHTML = `
@@ -808,7 +816,15 @@
                 return;
             }
 
-            const sorted = [...globalCatalog].sort((a, b) => (RARITY_CONFIG[b.rarity]?.weight || 1) - (RARITY_CONFIG[a.rarity]?.weight || 1));
+            const sorted = [...globalCatalog].sort((a, b) => {
+                const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
+                const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
+                if (weightB !== weightA) return weightB - weightA;
+                const keysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
+                const keysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
+                if (keysB !== keysA) return keysB - keysA;
+                return a.name.localeCompare(b.name);
+            });
 
             listEl.innerHTML = sorted.map(item => {
                 const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
@@ -861,15 +877,23 @@
                 const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
                 const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
 
+                // 1. Prioridade absoluta por Raridade (Divino > Mítico > ...)
                 if (weightB !== weightA) {
                     return weightB - weightA;
                 }
 
+                // 2. Se forem da mesma raridade, ordena por maior valor total (keys/scrolls)
                 const baseKeysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
                 const baseKeysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
                 const keysA = baseKeysA * (a.quantity || 1);
                 const keysB = baseKeysB * (b.quantity || 1);
-                return keysB - keysA;
+
+                if (keysB !== keysA) {
+                    return keysB - keysA;
+                }
+
+                // 3. Se tiverem a mesma raridade e o mesmo valor, ordena alfabeticamente pelo nome
+                return a.name.localeCompare(b.name);
             });
 
             let totalKeys = 0;
@@ -908,7 +932,6 @@
                 const isScroll = item.unit === 'scrolls';
                 const qty = item.quantity || 1;
                 
-                // Calcula keys e scrolls considerando a quantidade do item
                 const unitKeys = isScroll ? item.value * scrollToKeyRate : item.value;
                 const keysVal = unitKeys * qty;
                 const scrollsVal = scrollToKeyRate > 0 ? (keysVal / scrollToKeyRate) : 0;
@@ -933,7 +956,6 @@
                     </div>
                 `;
 
-                // Contador de quantidade estruturado sem o contorno laranja
                 const counterHtml = `
                     <div class="flex items-center bg-[#15151a] border border-[#252530] rounded-xl overflow-hidden">
                         <button onclick="updateItemQuantity('${item.id}', -1)" 
