@@ -270,5 +270,13 @@
     "value": 135,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/primordial-devil.webp"
+  },
+  {
+    "id": "1796493317842",
+    "name": "Brute Force",
+    "rarity": "mitico",
+    "value": 45,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/brute-force.webp"
   }
 ]
