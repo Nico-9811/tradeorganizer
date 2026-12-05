@@ -326,5 +326,13 @@
     "value": 45,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/beast-shard.webp"
+  },
+  {
+    "id": "1796493424436",
+    "name": "Female Serum",
+    "rarity": "mitico",
+    "value": 30,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/female-serum-d290f6874b9bdc57d44b1ea354132c2f.webp"
   }
 ]
