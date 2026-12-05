@@ -261,6 +261,7 @@
         <div id="items-list" class="flex flex-col gap-2.5"></div>
     </main>
 
+    <!-- Modal de Busca com o Filtro de Raridade Solicitado -->
     <div id="search-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col max-h-[85vh]">
             <div class="flex items-center justify-between pb-4 border-b border-[#222222]">
@@ -268,6 +269,18 @@
                     <span class="w-2 h-2 rounded-full bg-white"></span>
                     <span>Adicionar Item à Lista</span>
                 </h2>
+
+                <!-- Caixinha de Filtro de Raridade no Estilo do Contador -->
+                <div class="flex items-center bg-[#15151a] border border-[#252530] rounded-xl overflow-hidden">
+                    <button onclick="changeRarityFilter(-1)" class="w-7 h-7 flex items-center justify-center text-neutral-400 hover:text-white hover:bg-[#22222c] transition text-xs font-bold" title="Raridade anterior">
+                        -
+                    </button>
+                    <span id="rarity-filter-display" class="px-3 text-center text-xs font-bold text-white select-none min-w-[75px]">Todas</span>
+                    <button onclick="changeRarityFilter(1)" class="w-7 h-7 flex items-center justify-center text-neutral-400 hover:text-white hover:bg-[#22222c] transition text-xs font-bold" title="Próxima raridade">
+                        +
+                    </button>
+                </div>
+
                 <button onclick="closeSearchModal()" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1a1a20] flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -421,6 +434,10 @@
             comum: { label: 'Comum', weight: 1, frameClass: 'frame-comum', shadeClass: 'shade-comum', badgeClass: 'badge-comum' }
         };
 
+        // Opções de filtro para o seletor (Todas + do mais raro para o menos raro)
+        const RARITY_FILTER_OPTIONS = ['todas', 'divino', 'mitico', 'lendario', 'epico', 'raro', 'incomum', 'comum'];
+        let currentRarityFilterIndex = 0; // Começa em 'todas'
+
         let userItems = [];
         let globalCatalog = [];
         let scrollToKeyRate = 1;
@@ -535,8 +552,26 @@
             });
         }
 
+        function changeRarityFilter(direction) {
+            currentRarityFilterIndex = (currentRarityFilterIndex + direction + RARITY_FILTER_OPTIONS.length) % RARITY_FILTER_OPTIONS.length;
+            updateRarityFilterDisplay();
+            renderCatalogSearch();
+        }
+
+        function updateRarityFilterDisplay() {
+            const currentKey = RARITY_FILTER_OPTIONS[currentRarityFilterIndex];
+            const displayEl = document.getElementById('rarity-filter-display');
+            if (currentKey === 'todas') {
+                displayEl.textContent = 'Todas';
+            } else {
+                displayEl.textContent = RARITY_CONFIG[currentKey]?.label || currentKey;
+            }
+        }
+
         function openSearchModal() {
             document.getElementById('catalog-search-input').value = '';
+            currentRarityFilterIndex = 0; // Reseta para "Todas" ao abrir
+            updateRarityFilterDisplay();
             renderCatalogSearch();
             const modal = document.getElementById('search-modal');
             modal.classList.remove('hidden');
@@ -553,9 +588,14 @@
         function renderCatalogSearch() {
             const query = document.getElementById('catalog-search-input').value.trim().toLowerCase();
             const container = document.getElementById('catalog-results-list');
+            const activeFilterRarity = RARITY_FILTER_OPTIONS[currentRarityFilterIndex];
 
             const filtered = globalCatalog
-                .filter(item => item.name.toLowerCase().includes(query))
+                .filter(item => {
+                    const matchesName = item.name.toLowerCase().includes(query);
+                    const matchesRarity = (activeFilterRarity === 'todas') || (item.rarity === activeFilterRarity);
+                    return matchesName && matchesRarity;
+                })
                 .sort((a, b) => {
                     const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
                     const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
@@ -569,8 +609,8 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="py-12 text-center">
-                        <p class="text-xs text-neutral-500">Nenhum item encontrado no catálogo global.</p>
-                        <p class="text-[11px] text-neutral-600 mt-1">Peça ao administrador para cadastrar novos itens no painel.</p>
+                        <p class="text-xs text-neutral-500">Nenhum item encontrado com esses filtros.</p>
+                        <p class="text-[11px] text-neutral-600 mt-1">Tente pesquisar outro termo ou alterar a raridade.</p>
                     </div>
                 `;
                 return;
@@ -877,12 +917,10 @@
                 const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
                 const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
 
-                // 1. Prioridade absoluta por Raridade (Divino > Mítico > ...)
                 if (weightB !== weightA) {
                     return weightB - weightA;
                 }
 
-                // 2. Se forem da mesma raridade, ordena por maior valor total (keys/scrolls)
                 const baseKeysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
                 const baseKeysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
                 const keysA = baseKeysA * (a.quantity || 1);
@@ -892,7 +930,6 @@
                     return keysB - keysA;
                 }
 
-                // 3. Se tiverem a mesma raridade e o mesmo valor, ordena alfabeticamente pelo nome
                 return a.name.localeCompare(b.name);
             });
 
