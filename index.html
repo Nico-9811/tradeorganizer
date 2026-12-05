@@ -56,14 +56,14 @@
         }
 
         /* =====================================================================
-           MOLDURAS DE RARIDADE (BORDA GRADIENTE + GLOW + SHADE INTERNO)
+           MOLDURAS DE RARIDADE (APENAS A BORDA COM GRADIENTE - SEM LUZ/SHADE)
            ===================================================================== */
         .rarity-frame {
             position: relative;
             padding: 2.5px;
             border-radius: 12px;
             flex-shrink: 0;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease;
         }
 
         .group:hover .rarity-frame {
@@ -82,27 +82,14 @@
             justify-content: center;
         }
 
-        .rarity-shade-overlay {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        /* DIVINO */
+        /* Cores das bordas gradientes (sem sombras externas ou internas) */
         .frame-divino {
             background: linear-gradient(135deg, #f472b6 0%, #c084fc 35%, #818cf8 68%, #22d3ee 100%);
-            box-shadow: 0 0 16px rgba(192, 132, 252, 0.35), 0 0 8px rgba(34, 211, 238, 0.3);
-        }
-        .shade-divino {
-            background: linear-gradient(to top, rgba(168, 85, 247, 0.36) 0%, rgba(56, 189, 248, 0.14) 38%, rgba(0, 0, 0, 0.1) 75%, rgba(0, 0, 0, 0.35) 100%);
-            box-shadow: inset 0 -10px 16px rgba(139, 92, 246, 0.35), inset 0 0 8px rgba(0, 0, 0, 0.75);
         }
         .badge-divino {
             background: linear-gradient(135deg, rgba(244, 114, 182, 0.18) 0%, rgba(129, 140, 248, 0.18) 50%, rgba(34, 211, 238, 0.18) 100%);
             border-color: rgba(192, 132, 252, 0.55);
             color: #e0f2fe;
-            text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
         }
         .text-gradient-divino {
             background: linear-gradient(135deg, #f472b6 0%, #c084fc 35%, #818cf8 68%, #22d3ee 100%);
@@ -110,14 +97,8 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* MÍTICO */
         .frame-mitico {
             background: linear-gradient(135deg, #ef4444 0%, #b91c1c 50%, #7f1d1d 100%);
-            box-shadow: 0 0 14px rgba(185, 28, 28, 0.38);
-        }
-        .shade-mitico {
-            background: linear-gradient(to top, rgba(153, 27, 27, 0.45) 0%, rgba(127, 29, 29, 0.15) 45%, rgba(0, 0, 0, 0.3) 100%);
-            box-shadow: inset 0 -10px 16px rgba(153, 27, 27, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.8);
         }
         .badge-mitico {
             background: rgba(127, 29, 29, 0.45);
@@ -130,14 +111,8 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* LENDÁRIO */
         .frame-lendario {
             background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
-        }
-        .shade-lendario {
-            background: linear-gradient(to top, rgba(217, 119, 6, 0.38) 0%, rgba(180, 83, 9, 0.12) 45%, rgba(0, 0, 0, 0.3) 100%);
-            box-shadow: inset 0 -10px 16px rgba(217, 119, 6, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
         }
         .badge-lendario {
             background: rgba(120, 53, 15, 0.45);
@@ -150,14 +125,8 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* ÉPICO */
         .frame-epico {
             background: linear-gradient(135deg, #d8b4fe 0%, #9333ea 55%, #581c87 100%);
-            box-shadow: 0 0 14px rgba(147, 51, 234, 0.34);
-        }
-        .shade-epico {
-            background: linear-gradient(to top, rgba(126, 34, 206, 0.4) 0%, rgba(88, 28, 135, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
-            box-shadow: inset 0 -10px 16px rgba(126, 34, 206, 0.4), inset 0 0 8px rgba(0, 0, 0, 0.78);
         }
         .badge-epico {
             background: rgba(88, 28, 135, 0.45);
@@ -170,14 +139,8 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* RARO */
         .frame-raro {
             background: linear-gradient(135deg, #93c5fd 0%, #2563eb 55%, #1e3a8a 100%);
-            box-shadow: 0 0 13px rgba(37, 99, 235, 0.32);
-        }
-        .shade-raro {
-            background: linear-gradient(to top, rgba(29, 78, 216, 0.38) 0%, rgba(30, 58, 138, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
-            box-shadow: inset 0 -10px 16px rgba(29, 78, 216, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
         }
         .badge-raro {
             background: rgba(30, 58, 138, 0.45);
@@ -190,14 +153,8 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* INCOMUM */
         .frame-incomum {
             background: linear-gradient(135deg, #86efac 0%, #16a34a 55%, #14532d 100%);
-            box-shadow: 0 0 13px rgba(22, 163, 74, 0.3);
-        }
-        .shade-incomum {
-            background: linear-gradient(to top, rgba(21, 128, 61, 0.38) 0%, rgba(20, 83, 45, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
-            box-shadow: inset 0 -10px 16px rgba(21, 128, 61, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
         }
         .badge-incomum {
             background: rgba(20, 83, 45, 0.45);
@@ -210,14 +167,8 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* COMUM */
         .frame-comum {
             background: linear-gradient(135deg, #9ca3af 0%, #52525b 55%, #27272a 100%);
-            box-shadow: 0 0 8px rgba(113, 113, 122, 0.18);
-        }
-        .shade-comum {
-            background: linear-gradient(to top, rgba(82, 82, 91, 0.32) 0%, rgba(39, 39, 42, 0.12) 45%, rgba(0, 0, 0, 0.35) 100%);
-            box-shadow: inset 0 -10px 14px rgba(63, 63, 70, 0.35), inset 0 0 8px rgba(0, 0, 0, 0.8);
         }
         .badge-comum {
             background: rgba(39, 39, 42, 0.65);
@@ -296,7 +247,7 @@
         <div id="items-list" class="flex flex-col gap-2.5"></div>
     </main>
 
-    <!-- Modal de Busca com o Novo Dropdown Customizado -->
+    <!-- Modal de Busca com Custom Dropdown -->
     <div id="search-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col max-h-[85vh]">
             <div class="flex items-center justify-between pb-4 border-b border-[#222222] relative">
@@ -470,13 +421,13 @@
         const CATALOG_FILE = 'items.json';
 
         const RARITY_CONFIG = {
-            divino: { label: 'Divino', weight: 7, gradientClass: 'text-gradient-divino', frameClass: 'frame-divino', shadeClass: 'shade-divino', badgeClass: 'badge-divino' },
-            mitico: { label: 'Mítico', weight: 6, gradientClass: 'text-gradient-mitico', frameClass: 'frame-mitico', shadeClass: 'shade-mitico', badgeClass: 'badge-mitico' },
-            lendario: { label: 'Lendário', weight: 5, gradientClass: 'text-gradient-lendario', frameClass: 'frame-lendario', shadeClass: 'shade-lendario', badgeClass: 'badge-lendario' },
-            epico: { label: 'Épico', weight: 4, gradientClass: 'text-gradient-epico', frameClass: 'frame-epico', shadeClass: 'shade-epico', badgeClass: 'badge-epico' },
-            raro: { label: 'Raro', weight: 3, gradientClass: 'text-gradient-raro', frameClass: 'frame-raro', shadeClass: 'shade-raro', badgeClass: 'badge-raro' },
-            incomum: { label: 'Incomum', weight: 2, gradientClass: 'text-gradient-incomum', frameClass: 'frame-incomum', shadeClass: 'shade-incomum', badgeClass: 'badge-incomum' },
-            comum: { label: 'Comum', weight: 1, gradientClass: 'text-gradient-comum', frameClass: 'frame-comum', shadeClass: 'shade-comum', badgeClass: 'badge-comum' }
+            divino: { label: 'Divino', weight: 7, gradientClass: 'text-gradient-divino', frameClass: 'frame-divino', badgeClass: 'badge-divino' },
+            mitico: { label: 'Mítico', weight: 6, gradientClass: 'text-gradient-mitico', frameClass: 'frame-mitico', badgeClass: 'badge-mitico' },
+            lendario: { label: 'Lendário', weight: 5, gradientClass: 'text-gradient-lendario', frameClass: 'frame-lendario', badgeClass: 'badge-lendario' },
+            epico: { label: 'Épico', weight: 4, gradientClass: 'text-gradient-epico', frameClass: 'frame-epico', badgeClass: 'badge-epico' },
+            raro: { label: 'Raro', weight: 3, gradientClass: 'text-gradient-raro', frameClass: 'frame-raro', badgeClass: 'badge-raro' },
+            incomum: { label: 'Incomum', weight: 2, gradientClass: 'text-gradient-incomum', frameClass: 'frame-incomum', badgeClass: 'badge-incomum' },
+            comum: { label: 'Comum', weight: 1, gradientClass: 'text-gradient-comum', frameClass: 'frame-comum', badgeClass: 'badge-comum' }
         };
 
         let userItems = [];
@@ -574,7 +525,6 @@
                 if (e.key === 'Enter') verifyAdminPassword();
             });
 
-            // Fecha o dropdown customizado se clicar fora dele
             document.addEventListener('click', (e) => {
                 const dropdownMenu = document.getElementById('custom-dropdown-menu');
                 const dropdownBtn = document.getElementById('custom-dropdown-btn');
@@ -623,7 +573,6 @@
             currentSelectedRarity = value;
             const selectedSpan = document.getElementById('custom-dropdown-selected');
             
-            // Atribui o degradê correto ou branco se for "Todas"
             selectedSpan.className = '';
             if (value === 'todas') {
                 selectedSpan.textContent = 'Todas';
@@ -706,7 +655,6 @@
                             <div class="rarity-frame w-11 h-11 ${rarityInfo.frameClass}">
                                 <div class="rarity-frame-inner">
                                     ${innerImg}
-                                    <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
                                 </div>
                             </div>
                             <div class="min-w-0">
@@ -952,7 +900,6 @@
                             <div class="rarity-frame w-9 h-9 ${rarityInfo.frameClass}">
                                 <div class="rarity-frame-inner">
                                     ${thumb}
-                                    <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
                                 </div>
                             </div>
                             <div class="min-w-0">
@@ -1057,7 +1004,6 @@
                     <div class="rarity-frame w-[58px] h-[58px] sm:w-[62px] sm:h-[62px] ${rarityInfo.frameClass}">
                         <div class="rarity-frame-inner">
                             ${innerContentHtml}
-                            <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
                         </div>
                     </div>
                 `;
