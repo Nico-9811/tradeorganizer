@@ -230,5 +230,13 @@
     "value": 360,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/impure-savior.webp"
+  },
+  {
+    "id": "1796492712644",
+    "name": "Colossal Serum",
+    "rarity": "mitico",
+    "value": 315,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/colossal-serum-665b45667c563dc4b818ed31fa40a869.webp"
   }
 ]
