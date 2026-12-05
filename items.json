@@ -342,5 +342,13 @@
     "value": 25,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/armored-serum-f667ec997d551f808b608f17e757dd6a.webp"
+  },
+  {
+    "id": "1796493445427",
+    "name": "Attack Serum",
+    "rarity": "mitico",
+    "value": 20,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/attack-serum-758ed925cf06a8a2c705236dfadbf741.webp"
   }
 ]
