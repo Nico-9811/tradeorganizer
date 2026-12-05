@@ -30,6 +30,7 @@
             background-color: #000000;
             color: #ffffff;
         }
+        /* Scrollbar minimalista preta */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -44,6 +45,7 @@
             background: #333333;
         }
 
+        /* Remove as setinhas dos inputs numéricos */
         input[type=number]::-webkit-inner-spin-button, 
         input[type=number]::-webkit-outer-spin-button { 
             -webkit-appearance: none; 
@@ -53,6 +55,9 @@
             -moz-appearance: textfield;
         }
 
+        /* =====================================================================
+           MOLDURAS DE RARIDADE (BORDA GRADIENTE + GLOW + SHADE INTERNO)
+           ===================================================================== */
         .rarity-frame {
             position: relative;
             padding: 2.5px;
@@ -84,6 +89,7 @@
             z-index: 2;
         }
 
+        /* DIVINO */
         .frame-divino {
             background: linear-gradient(135deg, #f472b6 0%, #c084fc 35%, #818cf8 68%, #22d3ee 100%);
             box-shadow: 0 0 16px rgba(192, 132, 252, 0.35), 0 0 8px rgba(34, 211, 238, 0.3);
@@ -99,6 +105,7 @@
             text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
         }
 
+        /* MÍTICO */
         .frame-mitico {
             background: linear-gradient(135deg, #ef4444 0%, #b91c1c 50%, #7f1d1d 100%);
             box-shadow: 0 0 14px rgba(185, 28, 28, 0.38);
@@ -113,6 +120,7 @@
             color: #fca5a5;
         }
 
+        /* LENDÁRIO */
         .frame-lendario {
             background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
             box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
@@ -127,6 +135,7 @@
             color: #fde68a;
         }
 
+        /* ÉPICO */
         .frame-epico {
             background: linear-gradient(135deg, #d8b4fe 0%, #9333ea 55%, #581c87 100%);
             box-shadow: 0 0 14px rgba(147, 51, 234, 0.34);
@@ -141,6 +150,7 @@
             color: #e9d5ff;
         }
 
+        /* RARO */
         .frame-raro {
             background: linear-gradient(135deg, #93c5fd 0%, #2563eb 55%, #1e3a8a 100%);
             box-shadow: 0 0 13px rgba(37, 99, 235, 0.32);
@@ -155,6 +165,7 @@
             color: #bfdbfe;
         }
 
+        /* INCOMUM */
         .frame-incomum {
             background: linear-gradient(135deg, #86efac 0%, #16a34a 55%, #14532d 100%);
             box-shadow: 0 0 13px rgba(22, 163, 74, 0.3);
@@ -169,6 +180,7 @@
             color: #bbf7d0;
         }
 
+        /* COMUM */
         .frame-comum {
             background: linear-gradient(135deg, #9ca3af 0%, #52525b 55%, #27272a 100%);
             box-shadow: 0 0 8px rgba(113, 113, 122, 0.18);
@@ -879,7 +891,8 @@
             listContainer.innerHTML = sortedItems.map(item => {
                 const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
                 const isScroll = item.unit === 'scrolls';
-                const convertedKeys = isScroll ? item.value * scrollToKeyRate : item.value;
+                const keysVal = isScroll ? item.value * scrollToKeyRate : item.value;
+                const scrollsVal = scrollToKeyRate > 0 ? (keysVal / scrollToKeyRate) : 0;
 
                 const innerContentHtml = item.image 
                     ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" 
@@ -901,24 +914,22 @@
                     </div>
                 `;
 
-                const valueHtml = isScroll
-                    ? `<div class="text-right">
-                            <div class="text-sm font-bold text-purple-400 flex items-center justify-end gap-1.5">
-                                <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
-                                <span>${formatNumber(item.value)}</span>
-                            </div>
-                            <div class="text-[11px] text-neutral-500 font-medium flex items-center justify-end gap-1">
-                                <span>&approx;</span>
-                                <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-3.5 h-3.5 object-contain rounded">
-                                <span>${formatNumber(convertedKeys)}</span>
-                            </div>
-                       </div>`
-                    : `<div class="text-right">
-                            <div class="text-sm font-bold text-emerald-400 flex items-center justify-end gap-1.5">
-                                <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
-                                <span>${formatNumber(item.value)}</span>
-                            </div>
-                       </div>`;
+                // Agora exibindo a quantidade em scrolls, a barra separadora e a quantidade em chaves
+                const valueHtml = `
+                    <div class="text-right flex items-center gap-3">
+                        <!-- Valor em Scrolls -->
+                        <div class="text-sm font-bold text-purple-400 flex items-center gap-1.5">
+                            <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                            <span>${formatNumber(scrollsVal)}</span>
+                        </div>
+                        <span class="text-neutral-600 font-light text-base">|</span>
+                        <!-- Valor em Chaves -->
+                        <div class="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                            <span>${formatNumber(keysVal)}</span>
+                        </div>
+                    </div>
+                `;
 
                 return `
                     <div class="bg-[#0b0b0e] hover:bg-[#111116] border border-[#1e1e24] rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 transition group">
