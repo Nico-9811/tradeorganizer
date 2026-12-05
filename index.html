@@ -218,14 +218,14 @@
                     <i class="fa-solid fa-arrow-right text-white text-[10px] opacity-80"></i>
                     <input type="number" id="scroll-rate-input" min="0" value="1" 
                         class="w-12 bg-black border border-[#222222] rounded-lg px-2 py-1 text-center text-xs text-white font-bold focus:outline-none focus:border-neutral-500 transition">
-                    <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                    <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Key" class="w-4 h-4 object-contain rounded">
                 </div>
 
                 <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
                     <div class="text-right">
-                        <span class="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Total em Chaves</span>
+                        <span class="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Total em Keys</span>
                         <div class="flex items-center justify-end gap-1.5">
-                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Key" class="w-4 h-4 object-contain rounded">
                             <span id="total-keys-display" class="text-base sm:text-xl font-extrabold text-white tracking-tight">0</span>
                         </div>
                     </div>
@@ -253,7 +253,7 @@
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
         <div class="flex items-center justify-between mb-3 px-1">
             <span class="text-xs text-neutral-500 font-medium">
-                Ordenado por raridade (<span class="text-cyan-400">Divino</span> &rarr; <span class="text-neutral-400">Comum</span>)
+                (<span class="text-cyan-400">Divino</span> &rarr; <span class="text-neutral-400">Comum</span>)
             </span>
             <span id="items-count-label" class="text-xs text-neutral-500">0 itens</span>
         </div>
@@ -371,7 +371,7 @@
                             <label class="block text-xs font-medium text-neutral-400 mb-1">Moeda / Unidade *</label>
                             <select id="new-cat-unit" 
                                 class="w-full bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neutral-500">
-                                <option value="keys">Chaves</option>
+                                <option value="keys">Keys</option>
                                 <option value="scrolls">Scrolls</option>
                             </select>
                         </div>
@@ -402,7 +402,7 @@
     </div>
 
     <script>
-        const STORAGE_ITEMS_KEY = 'aotr_minimal_items_v1';
+        const STORAGE_ITEMS_KEY = 'aotr_minimal_items_v2';
         const STORAGE_RATE_KEY = 'aotr_scroll_rate_v1';
         const STORAGE_TOKEN_KEY = 'aotr_gh_token_v1';
         const ADMIN_PASS = '10112011';
@@ -435,7 +435,9 @@
         function loadState() {
             try {
                 const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
-                if (savedItems) userItems = JSON.parse(savedItems);
+                if (savedItems) {
+                    userItems = JSON.parse(savedItems).map(i => ({ ...i, quantity: i.quantity || 1 }));
+                }
                 const savedRate = localStorage.getItem(STORAGE_RATE_KEY);
                 if (savedRate !== null && !isNaN(parseInt(savedRate, 10))) {
                     scrollToKeyRate = Math.max(0, parseInt(savedRate, 10));
@@ -571,7 +573,7 @@
                 const isScroll = item.unit === 'scrolls';
                 const unitImg = isScroll 
                     ? `<img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">`
-                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">`;
+                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Key" class="w-4 h-4 object-contain rounded">`;
                 const valColor = isScroll ? 'text-purple-400' : 'text-emerald-400';
 
                 const innerImg = item.image 
@@ -613,6 +615,7 @@
 
             const existing = userItems.find(i => i.id === catalogItem.id || i.name.toLowerCase() === catalogItem.name.toLowerCase());
             if (existing) {
+                existing.quantity = (existing.quantity || 1) + 1;
                 existing.value = catalogItem.value;
                 existing.unit = catalogItem.unit;
                 existing.rarity = catalogItem.rarity;
@@ -624,7 +627,8 @@
                     rarity: catalogItem.rarity,
                     value: catalogItem.value,
                     unit: catalogItem.unit,
-                    image: catalogItem.image || ''
+                    image: catalogItem.image || '',
+                    quantity: 1
                 });
             }
 
@@ -632,6 +636,14 @@
             closeSearchModal();
             renderUserList();
             showToast(`"${catalogItem.name}" adicionado à lista!`);
+        }
+
+        function updateItemQuantity(id, change) {
+            const item = userItems.find(i => i.id === id);
+            if (!item) return;
+            item.quantity = Math.max(1, (item.quantity || 1) + change);
+            saveState();
+            renderUserList();
         }
 
         function openAdminModal() {
@@ -803,7 +815,7 @@
                 const isScroll = item.unit === 'scrolls';
                 const unitImg = isScroll 
                     ? `<img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-3.5 h-3.5 object-contain rounded">`
-                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-3.5 h-3.5 object-contain rounded">`;
+                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Key" class="w-3.5 h-3.5 object-contain rounded">`;
 
                 const thumb = item.image 
                     ? `<img src="${item.image}" alt="" class="w-full h-full object-cover relative z-[1]">`
@@ -853,17 +865,20 @@
                     return weightB - weightA;
                 }
 
-                const keysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
-                const keysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
+                const baseKeysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
+                const baseKeysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
+                const keysA = baseKeysA * (a.quantity || 1);
+                const keysB = baseKeysB * (b.quantity || 1);
                 return keysB - keysA;
             });
 
             let totalKeys = 0;
             sortedItems.forEach(item => {
+                const qty = item.quantity || 1;
                 if (item.unit === 'scrolls') {
-                    totalKeys += item.value * scrollToKeyRate;
+                    totalKeys += item.value * scrollToKeyRate * qty;
                 } else {
-                    totalKeys += item.value;
+                    totalKeys += item.value * qty;
                 }
             });
 
@@ -891,9 +906,11 @@
             listContainer.innerHTML = sortedItems.map(item => {
                 const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
                 const isScroll = item.unit === 'scrolls';
+                const qty = item.quantity || 1;
                 
-                // Calcula as chaves e os scrolls baseado na taxa configurada
-                const keysVal = isScroll ? item.value * scrollToKeyRate : item.value;
+                // Calcula keys e scrolls considerando a quantidade do item
+                const unitKeys = isScroll ? item.value * scrollToKeyRate : item.value;
+                const keysVal = unitKeys * qty;
                 const scrollsVal = scrollToKeyRate > 0 ? (keysVal / scrollToKeyRate) : 0;
 
                 const innerContentHtml = item.image 
@@ -916,7 +933,21 @@
                     </div>
                 `;
 
-                // Exibe Scrolls convertidos na esquerda, barra '|' e Chaves na direita
+                // Contador de quantidade estruturado sem o contorno laranja
+                const counterHtml = `
+                    <div class="flex items-center bg-[#15151a] border border-[#252530] rounded-xl overflow-hidden">
+                        <button onclick="updateItemQuantity('${item.id}', -1)" 
+                            class="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-white hover:bg-[#22222c] transition text-xs font-bold">
+                            -
+                        </button>
+                        <span class="w-8 text-center text-xs font-bold text-white">${qty}</span>
+                        <button onclick="updateItemQuantity('${item.id}', 1)" 
+                            class="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-white hover:bg-[#22222c] transition text-xs font-bold">
+                            +
+                        </button>
+                    </div>
+                `;
+
                 const valueHtml = `
                     <div class="text-right flex items-center gap-3">
                         <div class="text-sm font-bold text-purple-400 flex items-center gap-1.5">
@@ -925,7 +956,7 @@
                         </div>
                         <span class="text-neutral-600 font-light text-base">|</span>
                         <div class="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
-                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Key" class="w-4 h-4 object-contain rounded">
                             <span>${formatNumber(keysVal)}</span>
                         </div>
                     </div>
@@ -946,7 +977,8 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                            ${counterHtml}
                             ${valueHtml}
                             
                             <button onclick="removeUserItem('${item.id}')" title="Remover item"
