@@ -366,5 +366,13 @@
     "value": 6,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/Armored%20Shard.webp"
+  },
+  {
+    "id": "1796493511804",
+    "name": "Female Shard",
+    "rarity": "lendario",
+    "value": 3,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/Female%20Shard.webp"
   }
 ]
