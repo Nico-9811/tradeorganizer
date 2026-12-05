@@ -294,5 +294,13 @@
     "value": 45,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/noxious-blood.webp"
+  },
+  {
+    "id": "1796493361670",
+    "name": "Pugilist",
+    "rarity": "mitico",
+    "value": 45,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/pugilist.webp"
   }
 ]
