@@ -358,5 +358,13 @@
     "value": 9,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/Colossal%20Shard.webp"
+  },
+  {
+    "id": "1796493482217",
+    "name": "Armored Shard",
+    "rarity": "lendario",
+    "value": 6,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/Armored%20Shard.webp"
   }
 ]
