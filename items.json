@@ -70,5 +70,13 @@
     "value": 20,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/defense-fragment.webp"
+  },
+  {
+    "id": "1796490889002",
+    "name": "Avatar of Ymir",
+    "rarity": "divino",
+    "value": 225,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/avatar-of-ymir.webp"
   }
 ]
