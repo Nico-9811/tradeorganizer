@@ -56,7 +56,7 @@
         }
 
         /* =====================================================================
-           MOLDURAS DE RARIDADE (APENAS A BORDA COM GRADIENTE - SEM LUZ/SHADE)
+           MOLDURAS DE RARIDADE (APENAS A BORDA COM GRADIENTE - COM ESPAÇAMENTO INTERNO)
            ===================================================================== */
         .rarity-frame {
             position: relative;
@@ -80,9 +80,17 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 4px; /* Deixa a imagem menorzinha por dentro sem colar na borda */
         }
 
-        /* Cores das bordas gradientes (sem sombras externas ou internas) */
+        .rarity-frame-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px; /* Arredondamento suave interno da imagem */
+        }
+
+        /* Cores das bordas gradientes */
         .frame-divino {
             background: linear-gradient(135deg, #f472b6 0%, #c084fc 35%, #818cf8 68%, #22d3ee 100%);
         }
@@ -643,9 +651,8 @@
                 const valColor = isScroll ? 'text-purple-400' : 'text-emerald-400';
 
                 const innerImg = item.image 
-                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover relative z-[1]">
-                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-sm"></i></div>`
-                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-sm"></i></div>`;
+                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover">`
+                    : `<div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500"><i class="fa-solid fa-cube text-sm"></i></div>`;
 
                 return `
                     <div onclick="addCatalogItemToUser('${item.id}')" 
@@ -891,8 +898,8 @@
                     : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Key" class="w-3.5 h-3.5 object-contain rounded">`;
 
                 const thumb = item.image 
-                    ? `<img src="${item.image}" alt="" class="w-full h-full object-cover relative z-[1]">`
-                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-xs"></i></div>`;
+                    ? `<img src="${item.image}" alt="" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500"><i class="fa-solid fa-cube text-xs"></i></div>`;
 
                 return `
                     <div class="bg-black border border-[#222228] rounded-xl p-2.5 flex items-center justify-between gap-3">
@@ -992,11 +999,11 @@
                 const innerContentHtml = item.image 
                     ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" 
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                            class="w-full h-full object-cover relative z-[1]">
-                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500 relative z-[1]">
+                            class="w-full h-full object-cover">
+                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500">
                             <i class="fa-solid fa-cube text-lg"></i>
                        </div>`
-                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]">
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500">
                             <i class="fa-solid fa-cube text-lg"></i>
                        </div>`;
 
