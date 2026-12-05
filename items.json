@@ -246,5 +246,13 @@
     "value": 270,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/impenetrable-shield.webp"
+  },
+  {
+    "id": "1796492760429",
+    "name": "Beast Serum",
+    "rarity": "mitico",
+    "value": 270,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/beast-serum.webp"
   }
 ]
