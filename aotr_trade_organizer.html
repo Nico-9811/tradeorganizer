@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOTR Trade Organizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        /* Scrollbar minimalista preta */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222222;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #333333;
+        }
+
+        /* Remove as setinhas dos inputs numéricos */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* =====================================================================
+           MOLDURAS DE RARIDADE (BORDA GRADIENTE + GLOW + SHADE INTERNO)
+           ===================================================================== */
+        .rarity-frame {
+            position: relative;
+            padding: 2.5px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .group:hover .rarity-frame {
+            transform: scale(1.03);
+        }
+
+        .rarity-frame-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: #111115;
+            border-radius: 9.5px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Overlay do efeito de Shade interno vindo de baixo/bordas */
+        .rarity-shade-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* DIVINO: Rosa/Magenta -> Roxo -> Azul Ciano */
+        .frame-divino {
+            background: linear-gradient(135deg, #f472b6 0%, #c084fc 35%, #818cf8 68%, #22d3ee 100%);
+            box-shadow: 0 0 16px rgba(192, 132, 252, 0.35), 0 0 8px rgba(34, 211, 238, 0.3);
+        }
+        .shade-divino {
+            background: linear-gradient(to top, rgba(168, 85, 247, 0.36) 0%, rgba(56, 189, 248, 0.14) 38%, rgba(0, 0, 0, 0.1) 75%, rgba(0, 0, 0, 0.35) 100%);
+            box-shadow: inset 0 -10px 16px rgba(139, 92, 246, 0.35), inset 0 0 8px rgba(0, 0, 0, 0.75);
+        }
+        .badge-divino {
+            background: linear-gradient(135deg, rgba(244, 114, 182, 0.18) 0%, rgba(129, 140, 248, 0.18) 50%, rgba(34, 211, 238, 0.18) 100%);
+            border-color: rgba(192, 132, 252, 0.55);
+            color: #e0f2fe;
+            text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
+        }
+
+        /* MÍTICO: Vermelho meio escuro / carmesim intenso */
+        .frame-mitico {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 50%, #7f1d1d 100%);
+            box-shadow: 0 0 14px rgba(185, 28, 28, 0.38);
+        }
+        .shade-mitico {
+            background: linear-gradient(to top, rgba(153, 27, 27, 0.45) 0%, rgba(127, 29, 29, 0.15) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(153, 27, 27, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.8);
+        }
+        .badge-mitico {
+            background: rgba(127, 29, 29, 0.45);
+            border-color: rgba(220, 38, 38, 0.55);
+            color: #fca5a5;
+        }
+
+        /* LENDÁRIO: Dourado vibrante */
+        .frame-lendario {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
+        }
+        .shade-lendario {
+            background: linear-gradient(to top, rgba(217, 119, 6, 0.38) 0%, rgba(180, 83, 9, 0.12) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(217, 119, 6, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-lendario {
+            background: rgba(120, 53, 15, 0.45);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #fde68a;
+        }
+
+        /* ÉPICO: Roxo intenso */
+        .frame-epico {
+            background: linear-gradient(135deg, #d8b4fe 0%, #9333ea 55%, #581c87 100%);
+            box-shadow: 0 0 14px rgba(147, 51, 234, 0.34);
+        }
+        .shade-epico {
+            background: linear-gradient(to top, rgba(126, 34, 206, 0.4) 0%, rgba(88, 28, 135, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(126, 34, 206, 0.4), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-epico {
+            background: rgba(88, 28, 135, 0.45);
+            border-color: rgba(192, 132, 252, 0.5);
+            color: #e9d5ff;
+        }
+
+        /* RARO: Azul vibrante */
+        .frame-raro {
+            background: linear-gradient(135deg, #93c5fd 0%, #2563eb 55%, #1e3a8a 100%);
+            box-shadow: 0 0 13px rgba(37, 99, 235, 0.32);
+        }
+        .shade-raro {
+            background: linear-gradient(to top, rgba(29, 78, 216, 0.38) 0%, rgba(30, 58, 138, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(29, 78, 216, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-raro {
+            background: rgba(30, 58, 138, 0.45);
+            border-color: rgba(96, 165, 250, 0.5);
+            color: #bfdbfe;
+        }
+
+        /* INCOMUM: Verde vibrante */
+        .frame-incomum {
+            background: linear-gradient(135deg, #86efac 0%, #16a34a 55%, #14532d 100%);
+            box-shadow: 0 0 13px rgba(22, 163, 74, 0.3);
+        }
+        .shade-incomum {
+            background: linear-gradient(to top, rgba(21, 128, 61, 0.38) 0%, rgba(20, 83, 45, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(21, 128, 61, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-incomum {
+            background: rgba(20, 83, 45, 0.45);
+            border-color: rgba(74, 222, 128, 0.48);
+            color: #bbf7d0;
+        }
+
+        /* COMUM: Cinza neutro */
+        .frame-comum {
+            background: linear-gradient(135deg, #9ca3af 0%, #52525b 55%, #27272a 100%);
+            box-shadow: 0 0 8px rgba(113, 113, 122, 0.18);
+        }
+        .shade-comum {
+            background: linear-gradient(to top, rgba(82, 82, 91, 0.32) 0%, rgba(39, 39, 42, 0.12) 45%, rgba(0, 0, 0, 0.35) 100%);
+            box-shadow: inset 0 -10px 14px rgba(63, 63, 70, 0.35), inset 0 0 8px rgba(0, 0, 0, 0.8);
+        }
+        .badge-comum {
+            background: rgba(39, 39, 42, 0.65);
+            border-color: rgba(113, 113, 122, 0.45);
+            color: #a1a1aa;
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans min-h-screen flex flex-col antialiased selection:bg-white selection:text-black">
+
+    <!-- Notificação Toast Discreta -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- CABEÇALHO FIXO (TOPO)                                                 -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-[#222222]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Canto Superior Esquerdo: Botão "+ item" -->
+            <button onclick="openAddModal()" 
+                class="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-white/5 active:scale-95">
+                <span>+ item</span>
+            </button>
+
+            <!-- Canto Superior Direito: Conversão de Scroll + Total em Chaves + Total em Scrolls -->
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+                
+                <!-- Caixa de Configuração: 1 Scroll -> X Chaves -->
+                <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                        <span class="text-white text-xs font-bold">1</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-white text-[10px] opacity-80"></i>
+                    <input type="number" id="scroll-rate-input" min="0" value="1" 
+                        class="w-12 bg-black border border-[#222222] rounded-lg px-2 py-1 text-center text-xs text-white font-bold focus:outline-none focus:border-neutral-500 transition">
+                    <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                </div>
+
+                <!-- Valor Total em Chaves -->
+                <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                    <div class="text-right">
+                        <span class="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Total em Chaves</span>
+                        <div class="flex items-center justify-end gap-1.5">
+                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                            <span id="total-keys-display" class="text-base sm:text-xl font-extrabold text-white tracking-tight">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Valor Total em Scrolls -->
+                <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                    <div class="text-right">
+                        <span class="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Total em Scrolls</span>
+                        <div class="flex items-center justify-end gap-1.5">
+                            <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                            <span id="total-scrolls-display" class="text-base sm:text-xl font-extrabold text-white tracking-tight">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTEÚDO PRINCIPAL: LISTA VERTICAL ORDENADA POR RARIDADE              -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- Barra de informação discreta -->
+        <div class="flex items-center justify-between mb-3 px-1">
+            <span class="text-xs text-neutral-500 font-medium">
+                Ordenado por raridade (<span class="text-cyan-400">Divino</span> &rarr; <span class="text-neutral-400">Comum</span>)
+            </span>
+            <span id="items-count-label" class="text-xs text-neutral-500">0 itens</span>
+        </div>
+
+        <!-- Lista de Itens -->
+        <div id="items-list" class="flex flex-col gap-2.5">
+            <!-- Itens renderizados via JS -->
+        </div>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PARA ADICIONAR NOVO ITEM                                        -->
+    <!-- ===================================================================== -->
+    <div id="add-item-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            
+            <!-- Topo do Modal -->
+            <div class="flex items-center justify-between pb-4 border-b border-[#222222]">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    <span>Adicionar Novo Item</span>
+                </h2>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1a1a20] flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Formulário -->
+            <form id="add-item-form" class="space-y-4 mt-4">
+                
+                <!-- Nome do Item -->
+                <div>
+                    <label class="block text-xs font-medium text-neutral-400 mb-1.5">Nome do item *</label>
+                    <input type="text" id="item-name" required placeholder="Ex: Fritz, Helos, Attack Serum..." 
+                        class="w-full bg-black border border-[#222222] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500 transition">
+                </div>
+
+                <!-- Raridade + Botão de Histórico (Ampulheta Cinza) -->
+                <div class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-medium text-neutral-400">Raridade *</label>
+                        <button type="button" id="history-toggle-btn" onclick="toggleHistoryPanel()" title="Itens salvos na memória"
+                            class="w-7 h-7 rounded-lg bg-[#141418] hover:bg-[#1e1e24] border border-[#24242b] text-neutral-500 hover:text-neutral-300 flex items-center justify-center transition active:scale-95">
+                            <i class="fa-solid fa-hourglass-half text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Painel Dropdown da Memória de Itens -->
+                    <div id="history-dropdown" class="hidden absolute right-0 top-8 z-20 w-full bg-[#0a0a0d] border border-[#282830] rounded-xl shadow-2xl overflow-hidden">
+                        <div class="px-3 py-2 bg-[#111116] border-b border-[#222228] flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-neutral-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-hourglass-half text-neutral-500"></i>
+                                <span>Memória de Itens Salvos</span>
+                            </span>
+                            <button type="button" onclick="toggleHistoryPanel(false)" class="text-neutral-500 hover:text-neutral-300 text-xs px-1">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div id="history-list-container" class="max-h-52 overflow-y-auto divide-y divide-[#1a1a20]">
+                            <!-- Itens da memória renderizados via JS -->
+                        </div>
+                    </div>
+
+                    <select id="item-rarity" 
+                        class="w-full bg-black border border-[#222222] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neutral-500 transition">
+                        <option value="comum">Comum</option>
+                        <option value="incomum">Incomum</option>
+                        <option value="raro">Raro</option>
+                        <option value="epico">Épico</option>
+                        <option value="lendario">Lendário</option>
+                        <option value="mitico">Mítico</option>
+                        <option value="divino">Divino</option>
+                    </select>
+                </div>
+
+                <!-- Valor e Unidade (Chaves / Scrolls) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-400 mb-1.5">Valor *</label>
+                        <input type="number" id="item-value" required min="0" step="0.1" placeholder="Ex: 25" 
+                            class="w-full bg-black border border-[#222222] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-400 mb-1.5">Unidade *</label>
+                        <select id="item-unit" 
+                            class="w-full bg-black border border-[#222222] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neutral-500 transition">
+                            <option value="keys">Chaves</option>
+                            <option value="scrolls">Scrolls</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Imagem (Upload ou URL) -->
+                <div>
+                    <label class="block text-xs font-medium text-neutral-400 mb-1.5">Imagem (Opcional)</label>
+                    <div class="flex items-center gap-3 bg-black border border-[#222222] rounded-xl p-2.5">
+                        <!-- Preview -->
+                        <div id="modal-img-preview-box" class="w-12 h-12 rounded-lg bg-[#0f0f12] border border-[#222222] flex items-center justify-center overflow-hidden shrink-0">
+                            <i class="fa-solid fa-cube text-neutral-600 text-lg" id="modal-default-icon"></i>
+                            <img id="modal-img-preview" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                        </div>
+
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <label for="item-image-file" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18181d] hover:bg-[#222229] text-xs font-medium text-neutral-200 transition">
+                                <i class="fa-solid fa-upload text-neutral-400"></i>
+                                <span>Enviar arquivo</span>
+                            </label>
+                            <input type="file" id="item-image-file" accept="image/*" class="hidden">
+                            
+                            <input type="url" id="item-image-url" placeholder="Ou cole a URL da imagem..." 
+                                class="w-full bg-[#0f0f12] border border-[#222222] rounded-lg px-2.5 py-1 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões do Modal -->
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#222222]">
+                    <button type="button" onclick="closeAddModal()" 
+                        class="px-4 py-2.5 rounded-xl bg-black hover:bg-[#16161a] border border-[#222222] text-neutral-300 text-xs font-semibold transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                        class="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition shadow-lg shadow-white/5">
+                        Salvar na Lista
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // CONFIGURAÇÃO DE RARIDADES E HIERARQUIA
+        // =========================================================================
+        const STORAGE_ITEMS_KEY = 'aotr_minimal_items_v1';
+        const STORAGE_HISTORY_KEY = 'aotr_items_memory_v1';
+        const STORAGE_RATE_KEY = 'aotr_scroll_rate_v1';
+
+        // Peso numérico para ordenação (Maior peso = mais alto na lista)
+        const RARITY_CONFIG = {
+            divino: {
+                label: 'Divino',
+                weight: 7,
+                frameClass: 'frame-divino',
+                shadeClass: 'shade-divino',
+                badgeClass: 'badge-divino'
+            },
+            mitico: {
+                label: 'Mítico',
+                weight: 6,
+                frameClass: 'frame-mitico',
+                shadeClass: 'shade-mitico',
+                badgeClass: 'badge-mitico'
+            },
+            lendario: {
+                label: 'Lendário',
+                weight: 5,
+                frameClass: 'frame-lendario',
+                shadeClass: 'shade-lendario',
+                badgeClass: 'badge-lendario'
+            },
+            epico: {
+                label: 'Épico',
+                weight: 4,
+                frameClass: 'frame-epico',
+                shadeClass: 'shade-epico',
+                badgeClass: 'badge-epico'
+            },
+            raro: {
+                label: 'Raro',
+                weight: 3,
+                frameClass: 'frame-raro',
+                shadeClass: 'shade-raro',
+                badgeClass: 'badge-raro'
+            },
+            incomum: {
+                label: 'Incomum',
+                weight: 2,
+                frameClass: 'frame-incomum',
+                shadeClass: 'shade-incomum',
+                badgeClass: 'badge-incomum'
+            },
+            comum: {
+                label: 'Comum',
+                weight: 1,
+                frameClass: 'frame-comum',
+                shadeClass: 'shade-comum',
+                badgeClass: 'badge-comum'
+            }
+        };
+
+        let items = [];
+        let itemMemory = [];
+        let scrollToKeyRate = 1;
+        let uploadedBase64Image = '';
+
+        // =========================================================================
+        // INICIALIZAÇÃO E PERSISTÊNCIA (LOCALSTORAGE)
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setupListeners();
+            renderList();
+        });
+
+        function loadState() {
+            try {
+                const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
+                if (savedItems) {
+                    items = JSON.parse(savedItems);
+                }
+                const savedMemory = localStorage.getItem(STORAGE_HISTORY_KEY);
+                if (savedMemory) {
+                    itemMemory = JSON.parse(savedMemory);
+                } else if (items.length > 0) {
+                    // Sincroniza itens já existentes com a memória na primeira vez
+                    items.forEach(item => saveToMemory(item, false));
+                    saveState();
+                }
+                const savedRate = localStorage.getItem(STORAGE_RATE_KEY);
+                if (savedRate !== null && !isNaN(parseInt(savedRate, 10))) {
+                    scrollToKeyRate = Math.max(0, parseInt(savedRate, 10));
+                    document.getElementById('scroll-rate-input').value = scrollToKeyRate;
+                }
+            } catch (e) {
+                console.error('Erro ao ler localStorage:', e);
+                items = [];
+                itemMemory = [];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
+                localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(itemMemory));
+                localStorage.setItem(STORAGE_RATE_KEY, scrollToKeyRate.toString());
+            } catch (e) {
+                showToast('Erro ao salvar no navegador (imagem muito grande).');
+            }
+        }
+
+        function saveToMemory(itemData, persist = true) {
+            const normalizedName = itemData.name.trim().toLowerCase();
+            const existingIndex = itemMemory.findIndex(
+                m => m.name.trim().toLowerCase() === normalizedName && m.rarity === itemData.rarity
+            );
+
+            const memoryEntry = {
+                memoryId: existingIndex >= 0 ? itemMemory[existingIndex].memoryId : (Date.now().toString() + Math.random().toString(36).substring(2, 6)),
+                name: itemData.name.trim(),
+                rarity: itemData.rarity,
+                value: itemData.value,
+                unit: itemData.unit,
+                image: itemData.image || ''
+            };
+
+            if (existingIndex >= 0) {
+                // Atualiza os dados mais recentes (valor/imagem) e move para o topo da memória
+                itemMemory.splice(existingIndex, 1);
+            }
+            itemMemory.unshift(memoryEntry);
+
+            if (persist) {
+                saveState();
+            }
+        }
+
+        // =========================================================================
+        // EVENTOS DE INTERFACE E MODAL
+        // =========================================================================
+        function setupListeners() {
+            // Alteração da taxa de conversão 1 Scroll = X Chaves (apenas números inteiros)
+            const rateInput = document.getElementById('scroll-rate-input');
+            rateInput.addEventListener('input', (e) => {
+                // Filtra para aceitar apenas dígitos inteiros
+                const cleaned = e.target.value.replace(/\D/g, '');
+                e.target.value = cleaned;
+
+                const val = parseInt(cleaned, 10);
+                scrollToKeyRate = isNaN(val) ? 0 : val;
+                saveState();
+                renderList();
+            });
+
+            rateInput.addEventListener('blur', (e) => {
+                if (e.target.value === '') {
+                    e.target.value = '0';
+                    scrollToKeyRate = 0;
+                    saveState();
+                    renderList();
+                }
+            });
+
+            // Upload de arquivo de imagem com redimensionamento automático
+            document.getElementById('item-image-file').addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    processImageFile(e.target.files[0]);
+                }
+            });
+
+            // Input de URL da imagem
+            document.getElementById('item-image-url').addEventListener('input', (e) => {
+                const url = e.target.value.trim();
+                uploadedBase64Image = '';
+                updateModalPreview(url);
+            });
+
+            // Envio do formulário de novo item
+            document.getElementById('add-item-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addNewItem();
+            });
+
+            // Fechar modal ao clicar fora da caixa
+            document.getElementById('add-item-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'add-item-modal') {
+                    closeAddModal();
+                }
+            });
+
+            // Fechar modal com tecla ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const dropdown = document.getElementById('history-dropdown');
+                    if (dropdown && !dropdown.classList.contains('hidden')) {
+                        toggleHistoryPanel(false);
+                    } else {
+                        closeAddModal();
+                    }
+                }
+            });
+        }
+
+        function openAddModal() {
+            document.getElementById('add-item-form').reset();
+            uploadedBase64Image = '';
+            updateModalPreview('');
+            toggleHistoryPanel(false);
+            
+            const modal = document.getElementById('add-item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                document.getElementById('item-name').focus();
+            }, 50);
+        }
+
+        function closeAddModal() {
+            toggleHistoryPanel(false);
+            const modal = document.getElementById('add-item-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleHistoryPanel(forceState) {
+            const dropdown = document.getElementById('history-dropdown');
+            const isHidden = dropdown.classList.contains('hidden');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : isHidden;
+
+            if (shouldOpen) {
+                renderHistoryList();
+                dropdown.classList.remove('hidden');
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-list-container');
+
+            if (itemMemory.length === 0) {
+                container.innerHTML = `
+                    <div class="py-6 px-4 text-center">
+                        <p class="text-xs text-neutral-500">Nenhum item na memória ainda.</p>
+                        <p class="text-[11px] text-neutral-600 mt-0.5">Os itens que você adicionar ficarão salvos aqui automaticamente.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = itemMemory.map(mem => {
+                const rarityInfo = RARITY_CONFIG[mem.rarity] || RARITY_CONFIG.comum;
+                const unitImg = mem.unit === 'scrolls' 
+                    ? `<img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-3.5 h-3.5 object-contain inline-block mr-1 rounded">`
+                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-3.5 h-3.5 object-contain inline-block mr-1 rounded">`;
+                const unitColor = mem.unit === 'scrolls' ? 'text-purple-400' : 'text-emerald-400';
+
+                const thumbHtml = mem.image
+                    ? `<img src="${mem.image}" alt="${escapeHtml(mem.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover relative z-[1]">
+                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-xs"></i></div>`
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-xs"></i></div>`;
+
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-[#15151b] transition group">
+                        <button type="button" onclick="addFromMemory('${mem.memoryId}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                            <div class="rarity-frame w-9 h-9 ${rarityInfo.frameClass}" style="padding: 1.5px; border-radius: 8px;">
+                                <div class="rarity-frame-inner" style="border-radius: 6.5px;">
+                                    ${thumbHtml}
+                                    <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
+                                </div>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-white truncate">${escapeHtml(mem.name)}</span>
+                                    <span class="px-1.5 py-0.2 rounded border text-[9px] font-bold uppercase ${rarityInfo.badgeClass}">${rarityInfo.label}</span>
+                                </div>
+                                <div class="text-[11px] font-semibold ${unitColor} flex items-center gap-1">${unitImg}<span>${formatNumber(mem.value)}</span></div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="deleteFromMemory('${mem.memoryId}', event)" title="Apagar da memória"
+                            class="w-6 h-6 rounded-md text-neutral-600 hover:text-red-400 hover:bg-red-950/50 flex items-center justify-center text-[10px] transition shrink-0">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addFromMemory(memoryId) {
+            const mem = itemMemory.find(m => m.memoryId === memoryId);
+            if (!mem) return;
+
+            const newItem = {
+                id: Date.now().toString() + Math.random().toString(36).substring(2, 6),
+                name: mem.name,
+                rarity: mem.rarity,
+                value: mem.value,
+                unit: mem.unit,
+                image: mem.image || ''
+            };
+
+            items.push(newItem);
+            saveState();
+            closeAddModal();
+            renderList();
+            showToast(`"${mem.name}" restaurado na lista!`);
+        }
+
+        function deleteFromMemory(memoryId, event) {
+            if (event) event.stopPropagation();
+            itemMemory = itemMemory.filter(m => m.memoryId !== memoryId);
+            saveState();
+            renderHistoryList();
+        }
+
+        function updateModalPreview(src) {
+            const imgEl = document.getElementById('modal-img-preview');
+            const iconEl = document.getElementById('modal-default-icon');
+
+            if (src) {
+                imgEl.src = src;
+                imgEl.classList.remove('hidden');
+                iconEl.classList.add('hidden');
+                imgEl.onerror = () => {
+                    imgEl.classList.add('hidden');
+                    iconEl.classList.remove('hidden');
+                };
+            } else {
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+                iconEl.classList.remove('hidden');
+            }
+        }
+
+        function processImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 200;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > MAX_SIZE) {
+                        height *= MAX_SIZE / width;
+                        width = MAX_SIZE;
+                    } else if (height > MAX_SIZE) {
+                        width *= MAX_SIZE / height;
+                        height = MAX_SIZE;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    uploadedBase64Image = canvas.toDataURL('image/webp', 0.8);
+                    document.getElementById('item-image-url').value = '';
+                    updateModalPreview(uploadedBase64Image);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // =========================================================================
+        // ADICIONAR, REMOVER E RENDERIZAR A LISTA ORDENADA
+        // =========================================================================
+        function addNewItem() {
+            const name = document.getElementById('item-name').value.trim();
+            const rarity = document.getElementById('item-rarity').value;
+            const value = parseFloat(document.getElementById('item-value').value);
+            const unit = document.getElementById('item-unit').value;
+            const urlInput = document.getElementById('item-image-url').value.trim();
+
+            if (!name || isNaN(value) || value < 0) {
+                showToast('Preencha o nome e um valor válido.');
+                return;
+            }
+
+            const finalImage = uploadedBase64Image || urlInput || '';
+
+            const newItem = {
+                id: Date.now().toString() + Math.random().toString(36).substring(2, 6),
+                name,
+                rarity: RARITY_CONFIG[rarity] ? rarity : 'comum',
+                value,
+                unit,
+                image: finalImage
+            };
+
+            items.push(newItem);
+            saveToMemory(newItem, false);
+            saveState();
+            closeAddModal();
+            renderList();
+            showToast(`"${name}" adicionado!`);
+        }
+
+        function removeItem(id) {
+            items = items.filter(item => item.id !== id);
+            saveState();
+            renderList();
+        }
+
+        function renderList() {
+            const listContainer = document.getElementById('items-list');
+            const totalKeysEl = document.getElementById('total-keys-display');
+            const totalScrollsEl = document.getElementById('total-scrolls-display');
+            const countLabelEl = document.getElementById('items-count-label');
+
+            const sortedItems = [...items].sort((a, b) => {
+                const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
+                const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
+
+                if (weightB !== weightA) {
+                    return weightB - weightA;
+                }
+
+                const keysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
+                const keysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
+                return keysB - keysA;
+            });
+
+            let totalKeys = 0;
+            sortedItems.forEach(item => {
+                if (item.unit === 'scrolls') {
+                    totalKeys += item.value * scrollToKeyRate;
+                } else {
+                    totalKeys += item.value;
+                }
+            });
+
+            const totalScrolls = scrollToKeyRate > 0 ? (totalKeys / scrollToKeyRate) : 0;
+
+            totalKeysEl.textContent = formatNumber(totalKeys);
+            totalScrollsEl.textContent = formatNumber(totalScrolls);
+            countLabelEl.textContent = `${sortedItems.length} ${sortedItems.length === 1 ? 'item' : 'itens'}`;
+
+            if (sortedItems.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-[#0f0f12] border border-dashed border-[#222222] rounded-2xl py-16 px-6 text-center mt-2">
+                        <div class="w-12 h-12 rounded-2xl bg-black border border-[#222222] flex items-center justify-center mx-auto mb-3 text-neutral-500">
+                            <i class="fa-solid fa-layer-group text-lg"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-neutral-300">Sua lista está vazia</p>
+                        <p class="text-xs text-neutral-500 mt-1 max-w-xs mx-auto">
+                            Clique no botão <span class="text-white font-semibold">"+ item"</span> no canto superior esquerdo para adicionar seus itens de trade.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = sortedItems.map(item => {
+                const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
+                const isScroll = item.unit === 'scrolls';
+                const convertedKeys = isScroll ? item.value * scrollToKeyRate : item.value;
+
+                const innerContentHtml = item.image 
+                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" 
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            class="w-full h-full object-cover relative z-[1]">
+                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500 relative z-[1]">
+                            <i class="fa-solid fa-cube text-lg"></i>
+                       </div>`
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]">
+                            <i class="fa-solid fa-cube text-lg"></i>
+                       </div>`;
+
+                const imageHtml = `
+                    <div class="rarity-frame w-[58px] h-[58px] sm:w-[62px] sm:h-[62px] ${rarityInfo.frameClass}">
+                        <div class="rarity-frame-inner">
+                            ${innerContentHtml}
+                            <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
+                        </div>
+                    </div>
+                `;
+
+                const valueHtml = isScroll
+                    ? `<div class="text-right">
+                            <div class="text-sm font-bold text-purple-400 flex items-center justify-end gap-1.5">
+                                <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                                <span>${formatNumber(item.value)}</span>
+                            </div>
+                            <div class="text-[11px] text-neutral-500 font-medium flex items-center justify-end gap-1">
+                                <span>&approx;</span>
+                                <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-3.5 h-3.5 object-contain rounded">
+                                <span>${formatNumber(convertedKeys)}</span>
+                            </div>
+                       </div>`
+                    : `<div class="text-right">
+                            <div class="text-sm font-bold text-emerald-400 flex items-center justify-end gap-1.5">
+                                <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                                <span>${formatNumber(item.value)}</span>
+                            </div>
+                       </div>`;
+
+                return `
+                    <div class="bg-[#0b0b0e] hover:bg-[#111116] border border-[#1e1e24] rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 transition group">
+                        
+                        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                            ${imageHtml}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(item.name)}</h3>
+                                    <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${rarityInfo.badgeClass}">
+                                        ${rarityInfo.label}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                            ${valueHtml}
+                            
+                            <button onclick="removeItem('${item.id}')" title="Remover item"
+                                class="w-8 h-8 rounded-xl bg-black hover:bg-red-950/80 border border-[#222228] hover:border-red-500/50 text-neutral-400 hover:text-red-400 font-bold text-xs flex items-center justify-center transition active:scale-90">
+                                X
+                            </button>
+                        </div>
+
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatNumber(num) {
+            if (isNaN(num)) return '0';
+            return Number.isInteger(num) ? num.toString() : num.toFixed(1).replace(/\.0$/, '');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-[#0f0f12] border border-[#2a2a30] text-neutral-200 text-xs font-medium px-4 py-2.5 rounded-xl shadow-2xl transition-all duration-300 opacity-0 translate-y-2';
+            toast.textContent = msg;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
