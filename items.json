@@ -126,5 +126,13 @@
     "value": 60,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/core-fragment.webp"
+  },
+  {
+    "id": "1796489482834",
+    "name": "Offense Fragment",
+    "rarity": "divino",
+    "value": 60,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/offense-fragment.webp"
   }
 ]
