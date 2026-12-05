@@ -278,5 +278,13 @@
     "value": 45,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/brute-force.webp"
+  },
+  {
+    "id": "1796493332598",
+    "name": "Counter Guard",
+    "rarity": "mitico",
+    "value": 45,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/counter-guard.webp"
   }
 ]
