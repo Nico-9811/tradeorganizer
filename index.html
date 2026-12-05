@@ -1,1118 +1,987 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AOTR Trade Organizer</title>
-  <style>
-    :root {
-      --bg: #000000;
-      --surface: #0d0d10;
-      --surface-2: #15151a;
-      --border: #222229;
-      --text: #f4f4f6;
-      --muted: #8a8a96;
-      --divino: #38bdf8;
-      --mitico: #ef4444;
-      --lendario: #f59e0b;
-      --epico: #a855f7;
-      --raro: #3b82f6;
-      --incomum: #22c55e;
-      --comum: #9ca3af;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOTR Trade Organizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222222;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #333333;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+        .rarity-frame {
+            position: relative;
+            padding: 2.5px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
 
-    /* Barra Superior exata da terceira foto */
-    .topbar {
-      width: 100%;
-      border-bottom: 1px solid var(--border);
-      padding: 18px 24px;
-      display: flex;
-      justify-content: center;
-      position: relative;
-    }
+        .group:hover .rarity-frame {
+            transform: scale(1.03);
+        }
 
-    .topbar-inner {
-      width: 100%;
-      max-width: 1100px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+        .rarity-frame-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: #111115;
+            border-radius: 9.5px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .btn-add-item {
-      background: #ffffff;
-      color: #000000;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 22px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
+        .rarity-shade-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
 
-    .btn-add-item:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
+        .frame-divino {
+            background: linear-gradient(135deg, #f472b6 0%, #c084fc 35%, #818cf8 68%, #22d3ee 100%);
+            box-shadow: 0 0 16px rgba(192, 132, 252, 0.35), 0 0 8px rgba(34, 211, 238, 0.3);
+        }
+        .shade-divino {
+            background: linear-gradient(to top, rgba(168, 85, 247, 0.36) 0%, rgba(56, 189, 248, 0.14) 38%, rgba(0, 0, 0, 0.1) 75%, rgba(0, 0, 0, 0.35) 100%);
+            box-shadow: inset 0 -10px 16px rgba(139, 92, 246, 0.35), inset 0 0 8px rgba(0, 0, 0, 0.75);
+        }
+        .badge-divino {
+            background: linear-gradient(135deg, rgba(244, 114, 182, 0.18) 0%, rgba(129, 140, 248, 0.18) 50%, rgba(34, 211, 238, 0.18) 100%);
+            border-color: rgba(192, 132, 252, 0.55);
+            color: #e0f2fe;
+            text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
+        }
 
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+        .frame-mitico {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 50%, #7f1d1d 100%);
+            box-shadow: 0 0 14px rgba(185, 28, 28, 0.38);
+        }
+        .shade-mitico {
+            background: linear-gradient(to top, rgba(153, 27, 27, 0.45) 0%, rgba(127, 29, 29, 0.15) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(153, 27, 27, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.8);
+        }
+        .badge-mitico {
+            background: rgba(127, 29, 29, 0.45);
+            border-color: rgba(220, 38, 38, 0.55);
+            color: #fca5a5;
+        }
 
-    .converter-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+        .frame-lendario {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
+        }
+        .shade-lendario {
+            background: linear-gradient(to top, rgba(217, 119, 6, 0.38) 0%, rgba(180, 83, 9, 0.12) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(217, 119, 6, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-lendario {
+            background: rgba(120, 53, 15, 0.45);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #fde68a;
+        }
 
-    .currency-icon {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-      display: block;
-    }
+        .frame-epico {
+            background: linear-gradient(135deg, #d8b4fe 0%, #9333ea 55%, #581c87 100%);
+            box-shadow: 0 0 14px rgba(147, 51, 234, 0.34);
+        }
+        .shade-epico {
+            background: linear-gradient(to top, rgba(126, 34, 206, 0.4) 0%, rgba(88, 28, 135, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(126, 34, 206, 0.4), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-epico {
+            background: rgba(88, 28, 135, 0.45);
+            border-color: rgba(192, 132, 252, 0.5);
+            color: #e9d5ff;
+        }
 
-    .converter-label {
-      font-weight: 700;
-      font-size: 13px;
-      color: #ffffff;
-    }
+        .frame-raro {
+            background: linear-gradient(135deg, #93c5fd 0%, #2563eb 55%, #1e3a8a 100%);
+            box-shadow: 0 0 13px rgba(37, 99, 235, 0.32);
+        }
+        .shade-raro {
+            background: linear-gradient(to top, rgba(29, 78, 216, 0.38) 0%, rgba(30, 58, 138, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(29, 78, 216, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-raro {
+            background: rgba(30, 58, 138, 0.45);
+            border-color: rgba(96, 165, 250, 0.5);
+            color: #bfdbfe;
+        }
 
-    .converter-arrow {
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-    }
+        .frame-incomum {
+            background: linear-gradient(135deg, #86efac 0%, #16a34a 55%, #14532d 100%);
+            box-shadow: 0 0 13px rgba(22, 163, 74, 0.3);
+        }
+        .shade-incomum {
+            background: linear-gradient(to top, rgba(21, 128, 61, 0.38) 0%, rgba(20, 83, 45, 0.14) 45%, rgba(0, 0, 0, 0.3) 100%);
+            box-shadow: inset 0 -10px 16px rgba(21, 128, 61, 0.38), inset 0 0 8px rgba(0, 0, 0, 0.78);
+        }
+        .badge-incomum {
+            background: rgba(20, 83, 45, 0.45);
+            border-color: rgba(74, 222, 128, 0.48);
+            color: #bbf7d0;
+        }
 
-    .converter-input {
-      background: #000000;
-      border: 1px solid var(--border);
-      color: #ffffff;
-      border-radius: 8px;
-      width: 50px;
-      height: 28px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .converter-input:focus {
-      border-color: #555;
-    }
-
-    .total-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 18px;
-      min-width: 155px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    .total-label {
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .total-value-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 17px;
-      font-weight: 800;
-      color: #34d399;
-    }
-
-    .admin-lock-btn {
-      position: absolute;
-      right: 24px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: 1px solid transparent;
-      color: #ffffff;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .admin-lock-btn:hover {
-      background: var(--surface-2);
-      border-color: var(--border);
-    }
-
-    .main {
-      width: 100%;
-      max-width: 1100px;
-      padding: 28px 24px 60px;
-      flex: 1;
-    }
-
-    .list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .list-header span.divino-tag {
-      color: var(--divino);
-      font-weight: 600;
-    }
-
-    .empty-box {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 18px;
-      padding: 64px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .empty-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-    }
-
-    .empty-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .empty-sub {
-      font-size: 13px;
-      color: var(--muted);
-      max-width: 320px;
-      line-height: 1.5;
-    }
-
-    .trade-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* Linha de item idêntica à terceira foto */
-    .trade-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .item-icon-img {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #000000;
-      border: 2px solid var(--border);
-      padding: 4px;
-      display: block;
-    }
-
-    .item-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .item-name {
-      font-size: 17px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .item-rarity-badge {
-      font-size: 10px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      width: fit-content;
-    }
-
-    .item-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #000000;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px 8px;
-    }
-
-    .qty-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 8px;
-    }
-
-    .qty-btn:hover {
-      color: #ffffff;
-    }
-
-    .qty-val {
-      font-size: 15px;
-      font-weight: 700;
-      min-width: 24px;
-      text-align: center;
-    }
-
-    .item-price-display {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 800;
-      color: #34d399;
-      min-width: 120px;
-      justify-content: flex-end;
-    }
-
-    .btn-remove {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .btn-remove:hover {
-      color: #ef4444;
-      border-color: #ef4444;
-      background: rgba(239, 68, 68, 0.1);
-    }
-
-    /* Modais */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 500px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-height: 88vh;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 22px;
-      cursor: pointer;
-    }
-
-    .search-input, .form-input, .form-select {
-      width: 100%;
-      background: #000000;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: #ffffff;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search-input:focus, .form-input:focus, .form-select:focus {
-      border-color: #555;
-    }
-
-    .catalog-results {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 380px;
-      padding-right: 4px;
-    }
-
-    .catalog-option {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .catalog-option:hover {
-      border-color: #ffffff;
-      background: #1c1c22;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background: #ffffff;
-      color: #000000;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      transition: opacity 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.9;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .admin-item-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .status-msg {
-      font-size: 12px;
-      text-align: center;
-      min-height: 16px;
-    }
-
-    @media (max-width: 980px) {
-      .admin-lock-btn {
-        position: static;
-        transform: none;
-      }
-      .topbar {
-        justify-content: space-between;
-      }
-    }
-  </style>
+        .frame-comum {
+            background: linear-gradient(135deg, #9ca3af 0%, #52525b 55%, #27272a 100%);
+            box-shadow: 0 0 8px rgba(113, 113, 122, 0.18);
+        }
+        .shade-comum {
+            background: linear-gradient(to top, rgba(82, 82, 91, 0.32) 0%, rgba(39, 39, 42, 0.12) 45%, rgba(0, 0, 0, 0.35) 100%);
+            box-shadow: inset 0 -10px 14px rgba(63, 63, 70, 0.35), inset 0 0 8px rgba(0, 0, 0, 0.8);
+        }
+        .badge-comum {
+            background: rgba(39, 39, 42, 0.65);
+            border-color: rgba(113, 113, 122, 0.45);
+            color: #a1a1aa;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-black text-white font-sans min-h-screen flex flex-col antialiased selection:bg-white selection:text-black">
 
-  <!-- Barra Superior exata da 3ª foto -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="btn-add-item" id="openSearchBtn">
-        <span>+</span> item
-      </button>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-      <div class="topbar-right">
-        <div class="converter-box">
-          <img class="currency-icon" src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" />
-          <span class="converter-label">1 Scroll =</span>
-          <input type="number" id="scrollRateInput" class="converter-input" value="3" min="0.01" step="any" />
-          <img class="currency-icon" src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" />
-        </div>
+    <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-[#222222]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            
+            <button onclick="openSearchModal()" 
+                class="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-white/5 active:scale-95 shrink-0">
+                <span>+ item</span>
+            </button>
 
-        <div class="total-card">
-          <span class="total-label">TOTAL EM CHAVES</span>
-          <div class="total-value-row">
-            <img class="currency-icon" src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" />
-            <span id="totalKeys">0 Chaves</span>
-          </div>
-        </div>
+            <div class="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3.5 flex-1">
+                
+                <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                        <span class="text-white text-xs font-bold">1</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-white text-[10px] opacity-80"></i>
+                    <input type="number" id="scroll-rate-input" min="0" value="1" 
+                        class="w-12 bg-black border border-[#222222] rounded-lg px-2 py-1 text-center text-xs text-white font-bold focus:outline-none focus:border-neutral-500 transition">
+                    <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                </div>
 
-        <div class="total-card">
-          <span class="total-label">TOTAL EM SCROLLS</span>
-          <div class="total-value-row">
-            <img class="currency-icon" src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" />
-            <span id="totalScrolls">0 Scrolls</span>
-          </div>
-        </div>
-      </div>
-    </div>
+                <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                    <div class="text-right">
+                        <span class="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Total em Chaves</span>
+                        <div class="flex items-center justify-end gap-1.5">
+                            <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                            <span id="total-keys-display" class="text-base sm:text-xl font-extrabold text-white tracking-tight">0</span>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- Ícone de Cadeado Branco -->
-    <button class="admin-lock-btn" id="openAdminBtn" title="Painel Administrador">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-      </svg>
-    </button>
-  </header>
+                <div class="bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                    <div class="text-right">
+                        <span class="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Total em Scrolls</span>
+                        <div class="flex items-center justify-end gap-1.5">
+                            <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                            <span id="total-scrolls-display" class="text-base sm:text-xl font-extrabold text-white tracking-tight">0</span>
+                        </div>
+                    </div>
+                </div>
 
-  <main class="main">
-    <div class="list-header">
-      <div>Ordenado por raridade (<span class="divino-tag">Divino</span> → Comum)</div>
-      <div id="itemsCount">0 itens</div>
-    </div>
-
-    <div id="emptyState" class="empty-box">
-      <div class="empty-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-          <polyline points="2 17 12 22 22 17"></polyline>
-          <polyline points="2 12 12 17 22 12"></polyline>
-        </svg>
-      </div>
-      <div class="empty-title">Sua lista está vazia</div>
-      <div class="empty-sub">Clique no botão "+ item" no canto superior esquerdo para adicionar seus itens de trade.</div>
-    </div>
-
-    <div id="tradeList" class="trade-list" style="display: none;"></div>
-  </main>
-
-  <!-- Modal Pesquisa Rápida -->
-  <div class="modal-backdrop" id="searchModal">
-    <div class="modal">
-      <div class="modal-header">
-        <span class="modal-title">Adicionar item</span>
-        <button class="modal-close" id="closeSearchBtn">&times;</button>
-      </div>
-      <input type="text" id="catalogSearchInput" class="search-input" placeholder="Pesquisar item pelo nome..." autocomplete="off" />
-      <div id="catalogResults" class="catalog-results"></div>
-    </div>
-  </div>
-
-  <!-- Modal Senha Admin -->
-  <div class="modal-backdrop" id="passwordModal">
-    <div class="modal" style="max-width: 360px;">
-      <div class="modal-header">
-        <span class="modal-title">Acesso Restrito</span>
-        <button class="modal-close" id="closePasswordBtn">&times;</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Digite a senha de administrador</label>
-        <input type="password" id="adminPasswordInput" class="form-input" placeholder="••••••••" />
-      </div>
-      <div id="passwordError" class="status-msg" style="color: #ef4444;"></div>
-      <button class="btn-primary" id="submitPasswordBtn">Entrar</button>
-    </div>
-  </div>
-
-  <!-- Modal Painel Admin -->
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal" style="max-width: 540px;">
-      <div class="modal-header">
-        <span class="modal-title">Gerenciar Catálogo Global</span>
-        <button class="modal-close" id="closeAdminBtn">&times;</button>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">GitHub Token (para salvar automaticamente no repositório)</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="password" id="githubTokenInput" class="form-input" placeholder="ghp_xxxxxxxxxxxx" />
-          <button class="btn-secondary" id="saveTokenBtn">Salvar Token</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Nome do Item</label>
-        <input type="text" id="newItemName" class="form-input" placeholder="Ex: Helos, Ackerman, Fritz..." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">URL da Imagem do Item</label>
-        <input type="text" id="newItemImg" class="form-input" placeholder="https://aotrevolution.com/originals/webp/..." />
-      </div>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label class="form-label">Raridade</label>
-          <select id="newItemRarity" class="form-select">
-            <option value="Divino">Divino</option>
-            <option value="Mítico">Mítico</option>
-            <option value="Lendário">Lendário</option>
-            <option value="Épico">Épico</option>
-            <option value="Raro">Raro</option>
-            <option value="Incomum">Incomum</option>
-            <option value="Comum">Comum</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Valor e Moeda</label>
-          <div style="display: flex; gap: 6px;">
-            <input type="number" id="newItemValue" class="form-input" placeholder="0" min="0" step="any" />
-            <select id="newItemCurrency" class="form-select" style="width: 110px;">
-              <option value="key">Chave</option>
-              <option value="scroll">Scroll</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-primary" id="addCatalogItemBtn">+ Cadastrar e Salvar no GitHub</button>
-      <div id="adminStatusMsg" class="status-msg"></div>
-
-      <div class="form-label" style="margin-top: 4px;">Itens cadastrados no site (<span id="adminCatalogCount">0</span>)</div>
-      <div id="adminCatalogList" class="catalog-results" style="max-height: 200px;"></div>
-    </div>
-  </div>
-
-  <script>
-    const KEY_IMG = "https://aotrevolution.com/originals/webp/Emperor's%20Key.webp";
-    const SCROLL_IMG = "https://aotrevolution.com/originals/webp/Memory%20Scroll.webp";
-    const ADMIN_PASS = "10112011";
-
-    const GITHUB_OWNER = "nico-9811";
-    const GITHUB_REPO = "tradeorganizer";
-    const CATALOG_FILE = "items.json";
-
-    const RARITY_ORDER = {
-      "Divino": 1,
-      "Mítico": 2,
-      "Lendário": 3,
-      "Épico": 4,
-      "Raro": 5,
-      "Incomum": 6,
-      "Comum": 7
-    };
-
-    const RARITY_COLORS = {
-      "Divino": "#38bdf8",
-      "Mítico": "#ef4444",
-      "Lendário": "#f59e0b",
-      "Épico": "#a855f7",
-      "Raro": "#3b82f6",
-      "Incomum": "#22c55e",
-      "Comum": "#9ca3af"
-    };
-
-    let globalCatalog = [];
-    let userTradeList = JSON.parse(localStorage.getItem("aotr_user_list") || "[]");
-    let scrollRate = parseFloat(localStorage.getItem("aotr_scroll_rate") || "3");
-
-    const scrollRateInput = document.getElementById("scrollRateInput");
-    scrollRateInput.value = scrollRate;
-
-    async function loadGlobalCatalog() {
-      try {
-        const res = await fetch(`./${CATALOG_FILE}?t=${Date.now()}`);
-        if (res.ok) {
-          globalCatalog = await res.json();
-        } else {
-          globalCatalog = [];
-        }
-      } catch (e) {
-        globalCatalog = [];
-      }
-      renderCatalogSearch();
-      renderAdminCatalog();
-      syncUserListWithCatalog();
-    }
-
-    function syncUserListWithCatalog() {
-      if (globalCatalog.length === 0) return;
-      userTradeList = userTradeList.map(uItem => {
-        const found = globalCatalog.find(c => c.id === uItem.id);
-        return found ? { ...found, qty: uItem.qty } : uItem;
-      });
-      renderUserList();
-    }
-
-    function formatNumber(num) {
-      return Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, "");
-    }
-
-    function renderUserList() {
-      const listEl = document.getElementById("tradeList");
-      const emptyEl = document.getElementById("emptyState");
-      const countEl = document.getElementById("itemsCount");
-      const totalKeysEl = document.getElementById("totalKeys");
-      const totalScrollsEl = document.getElementById("totalScrolls");
-
-      const totalQty = userTradeList.reduce((acc, item) => acc + item.qty, 0);
-      countEl.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
-
-      if (userTradeList.length === 0) {
-        emptyEl.style.display = "flex";
-        listEl.style.display = "none";
-        totalKeysEl.textContent = "0 Chaves";
-        totalScrollsEl.textContent = "0 Scrolls";
-        localStorage.setItem("aotr_user_list", JSON.stringify(userTradeList));
-        return;
-      }
-
-      emptyEl.style.display = "none";
-      listEl.style.display = "flex";
-
-      const sorted = [...userTradeList].sort((a, b) => {
-        return (RARITY_ORDER[a.rarity] || 99) - (RARITY_ORDER[b.rarity] || 99);
-      });
-
-      let sumKeys = 0;
-
-      listEl.innerHTML = sorted.map(item => {
-        const totalItemVal = item.value * item.qty;
-        if (item.currency === "key") {
-          sumKeys += totalItemVal;
-        } else {
-          sumKeys += totalItemVal * scrollRate;
-        }
-
-        const color = RARITY_COLORS[item.rarity] || "#ffffff";
-        const iconUrl = item.currency === "key" ? KEY_IMG : SCROLL_IMG;
-        
-        // Imagem grande igual à 3ª foto
-        const itemImgHtml = item.img 
-          ? `<img class="item-icon-img" src="${item.img}" alt="" style="border-color: ${color}; box-shadow: 0 0 12px ${color}55;" />` 
-          : `<div class="item-icon-img" style="display:flex;align-items:center;justify-content:center;border-color:${color};"><span style="width:12px;height:12px;border-radius:50%;background:${color};"></span></div>`;
-
-        return `
-          <div class="trade-row">
-            <div class="item-left">
-              ${itemImgHtml}
-              <div class="item-info">
-                <span class="item-name">${item.name}</span>
-                <span class="item-rarity-badge" style="color: ${color};">${item.rarity}</span>
-              </div>
+                <button onclick="openAdminModal()" title="Painel Administrador"
+                    class="w-9 h-9 rounded-xl bg-[#0f0f12] hover:bg-[#1a1a20] border border-[#222222] text-white flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-lock text-sm"></i>
+                </button>
             </div>
-            <div class="item-right">
-              <div class="qty-controls">
-                <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
-                <span class="qty-val">${item.qty}</span>
-                <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
-              </div>
-              <div class="item-price-display">
-                <img class="currency-icon" src="${iconUrl}" alt="" />
-                <span>${formatNumber(totalItemVal)} Chaves</span>
-              </div>
-              <button class="btn-remove" onclick="removeUserItem('${item.id}')">X</button>
+
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
+        <div class="flex items-center justify-between mb-3 px-1">
+            <span class="text-xs text-neutral-500 font-medium">
+                Ordenado por raridade (<span class="text-cyan-400">Divino</span> &rarr; <span class="text-neutral-400">Comum</span>)
+            </span>
+            <span id="items-count-label" class="text-xs text-neutral-500">0 itens</span>
+        </div>
+
+        <div id="items-list" class="flex flex-col gap-2.5"></div>
+    </main>
+
+    <div id="search-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between pb-4 border-b border-[#222222]">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    <span>Adicionar Item à Lista</span>
+                </h2>
+                <button onclick="closeSearchModal()" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1a1a20] flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-          </div>
-        `;
-      }).join("");
 
-      const sumScrolls = scrollRate > 0 ? sumKeys / scrollRate : 0;
-      totalKeysEl.textContent = `${formatNumber(sumKeys)} Chaves`;
-      totalScrollsEl.textContent = `${formatNumber(sumScrolls)} Scrolls`;
-      localStorage.setItem("aotr_user_list", JSON.stringify(userTradeList));
-    }
-
-    window.changeQty = function(id, delta) {
-      const idx = userTradeList.findIndex(i => i.id === id);
-      if (idx === -1) return;
-      userTradeList[idx].qty += delta;
-      if (userTradeList[idx].qty <= 0) {
-        userTradeList.splice(idx, 1);
-      }
-      renderUserList();
-    };
-
-    window.removeUserItem = function(id) {
-      userTradeList = userTradeList.filter(i => i.id !== id);
-      renderUserList();
-    };
-
-    window.addItemToUserList = function(id) {
-      const catalogItem = globalCatalog.find(i => i.id === id);
-      if (!catalogItem) return;
-
-      const existing = userTradeList.find(i => i.id === id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        userTradeList.push({ ...catalogItem, qty: 1 });
-      }
-      renderUserList();
-      document.getElementById("searchModal").classList.remove("open");
-    };
-
-    function renderCatalogSearch() {
-      const query = document.getElementById("catalogSearchInput").value.trim().toLowerCase();
-      const container = document.getElementById("catalogResults");
-
-      const filtered = globalCatalog
-        .filter(item => item.name.toLowerCase().includes(query))
-        .sort((a, b) => (RARITY_ORDER[a.rarity] || 99) - (RARITY_ORDER[b.rarity] || 99));
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color: var(--muted); padding: 24px 0; font-size: 13px;">Nenhum item encontrado.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        const color = RARITY_COLORS[item.rarity] || "#ffffff";
-        const iconUrl = item.currency === "key" ? KEY_IMG : SCROLL_IMG;
-        const itemImgHtml = item.img 
-          ? `<img class="item-icon-img" style="width:38px;height:38px;border-color:${color};" src="${item.img}" alt="" />` 
-          : `<div class="item-icon-img" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-color:${color};"><span style="width:10px;height:10px;border-radius:50%;background:${color};"></span></div>`;
-        return `
-          <div class="catalog-option" onclick="addItemToUserList('${item.id}')">
-            <div style="display:flex; align-items:center; gap:12px;">
-              ${itemImgHtml}
-              <div style="display:flex; flex-direction:column; gap:3px;">
-                <span style="font-weight:700; font-size:15px; color:#ffffff;">${item.name}</span>
-                <span class="item-rarity-badge" style="color: ${color};">${item.rarity}</span>
-              </div>
+            <div class="py-4">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-xs"></i>
+                    <input type="text" id="catalog-search-input" placeholder="Pesquisar item pelo nome..." 
+                        class="w-full bg-black border border-[#222222] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500 transition">
+                </div>
             </div>
-            <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:#34d399; font-size:15px;">
-              <img class="currency-icon" src="${iconUrl}" alt="" />
-              <span>${formatNumber(item.value)}</span>
+
+            <div id="catalog-results-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+    </div>
+
+    <div id="password-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-[#222222]">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-neutral-400"></i>
+                    <span>Acesso Restrito</span>
+                </h2>
+                <button onclick="closePasswordModal()" class="w-7 h-7 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1a1a20] flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
             </div>
-          </div>
-        `;
-      }).join("");
-    }
 
-    document.getElementById("catalogSearchInput").addEventListener("input", renderCatalogSearch);
+            <div class="mt-4 space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-neutral-400 mb-1.5">Senha de Administrador</label>
+                    <input type="password" id="admin-password-input" placeholder="••••••••" 
+                        class="w-full bg-black border border-[#222222] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500 transition">
+                </div>
+                <div id="password-error-msg" class="text-[11px] text-red-400 min-h-[16px]"></div>
+                <button onclick="verifyAdminPassword()" 
+                    class="w-full py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition shadow-lg">
+                    Entrar no Painel
+                </button>
+            </div>
+        </div>
+    </div>
 
-    scrollRateInput.addEventListener("input", () => {
-      const val = parseFloat(scrollRateInput.value);
-      scrollRate = isNaN(val) || val <= 0 ? 1 : val;
-      localStorage.setItem("aotr_scroll_rate", scrollRate);
-      renderUserList();
-    });
+    <div id="admin-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-xl w-full p-6 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between pb-4 border-b border-[#222222]">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+                    <span>Gerenciar Catálogo Global</span>
+                </h2>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1a1a20] flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-    const searchModal = document.getElementById("searchModal");
-    const passwordModal = document.getElementById("passwordModal");
-    const adminModal = document.getElementById("adminModal");
+            <div class="flex-1 overflow-y-auto space-y-5 pr-1 py-4">
+                <div class="bg-black border border-[#222222] rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-medium text-neutral-300">GitHub Personal Access Token (para salvar no repositório)</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="github-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" 
+                            class="flex-1 bg-[#0f0f12] border border-[#222222] rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500">
+                        <button onclick="saveGitHubToken()" class="px-4 py-2 rounded-xl bg-[#1c1c24] hover:bg-[#282832] text-xs font-bold text-white transition">
+                            Salvar Token
+                        </button>
+                    </div>
+                    <div id="admin-status-msg" class="text-xs min-h-[16px]"></div>
+                </div>
 
-    document.getElementById("openSearchBtn").onclick = () => {
-      document.getElementById("catalogSearchInput").value = "";
-      renderCatalogSearch();
-      searchModal.classList.add("open");
-      setTimeout(() => document.getElementById("catalogSearchInput").focus(), 50);
-    };
-    document.getElementById("closeSearchBtn").onclick = () => searchModal.classList.remove("open");
+                <div class="bg-black border border-[#222222] rounded-xl p-4 space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-400">+ Adicionar Novo Item ao Catálogo</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-400 mb-1">Nome do Item *</label>
+                            <input type="text" id="new-cat-name" placeholder="Ex: Helos, Ackerman, Fritz..." 
+                                class="w-full bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-400 mb-1">Raridade *</label>
+                            <select id="new-cat-rarity" 
+                                class="w-full bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neutral-500">
+                                <option value="comum">Comum</option>
+                                <option value="incomum">Incomum</option>
+                                <option value="raro">Raro</option>
+                                <option value="epico">Épico</option>
+                                <option value="lendario">Lendário</option>
+                                <option value="mitico">Mítico</option>
+                                <option value="divino">Divino</option>
+                            </select>
+                        </div>
+                    </div>
 
-    document.getElementById("openAdminBtn").onclick = () => {
-      if (sessionStorage.getItem("aotr_admin_unlocked") === "true") {
-        openAdminPanel();
-      } else {
-        document.getElementById("adminPasswordInput").value = "";
-        document.getElementById("passwordError").textContent = "";
-        passwordModal.classList.add("open");
-        setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
-      }
-    };
-    document.getElementById("closePasswordBtn").onclick = () => passwordModal.classList.remove("open");
-    document.getElementById("closeAdminBtn").onclick = () => adminModal.classList.remove("open");
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-400 mb-1">Valor *</label>
+                            <input type="number" id="new-cat-value" min="0" step="0.1" placeholder="Ex: 100" 
+                                class="w-full bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-400 mb-1">Moeda / Unidade *</label>
+                            <select id="new-cat-unit" 
+                                class="w-full bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neutral-500">
+                                <option value="keys">Chaves</option>
+                                <option value="scrolls">Scrolls</option>
+                            </select>
+                        </div>
+                    </div>
 
-    function verifyAdminPassword() {
-      const input = document.getElementById("adminPasswordInput").value;
-      if (input === ADMIN_PASS) {
-        sessionStorage.setItem("aotr_admin_unlocked", "true");
-        passwordModal.classList.remove("open");
-        openAdminPanel();
-      } else {
-        document.getElementById("passwordError").textContent = "Senha incorreta.";
-      }
-    }
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-400 mb-1">URL da Imagem do Item (Obrigatório para exibir moldura/foto)</label>
+                        <input type="url" id="new-cat-image" placeholder="https://aotrevolution.com/originals/webp/..." 
+                            class="w-full bg-[#0f0f12] border border-[#222222] rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500">
+                    </div>
 
-    document.getElementById("submitPasswordBtn").onclick = verifyAdminPassword;
-    document.getElementById("adminPasswordInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") verifyAdminPassword();
-    });
+                    <button onclick="addCatalogItemToGitHub()" 
+                        class="w-full py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition shadow-lg">
+                        + Cadastrar e Salvar no GitHub
+                    </button>
+                </div>
 
-    function openAdminPanel() {
-      document.getElementById("githubTokenInput").value = localStorage.getItem("aotr_gh_token") || "";
-      document.getElementById("adminStatusMsg").textContent = "";
-      renderAdminCatalog();
-      adminModal.classList.add("open");
-    }
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs text-neutral-400 font-semibold px-1">
+                        <span>Itens Cadastrados no Catálogo Global (<span id="admin-catalog-count">0</span>)</span>
+                        <button onclick="loadGlobalCatalog()" class="text-neutral-500 hover:text-white transition">Atualizar</button>
+                    </div>
+                    <div id="admin-catalog-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
 
-    document.getElementById("saveTokenBtn").onclick = () => {
-      const token = document.getElementById("githubTokenInput").value.trim();
-      localStorage.setItem("aotr_gh_token", token);
-      showAdminStatus("Token salvo neste navegador!", "#34d399");
-    };
+            </div>
+        </div>
+    </div>
 
-    function showAdminStatus(msg, color = "#ffffff") {
-      const el = document.getElementById("adminStatusMsg");
-      el.textContent = msg;
-      el.style.color = color;
-    }
+    <script>
+        const STORAGE_ITEMS_KEY = 'aotr_minimal_items_v1';
+        const STORAGE_RATE_KEY = 'aotr_scroll_rate_v1';
+        const STORAGE_TOKEN_KEY = 'aotr_gh_token_v1';
+        const ADMIN_PASS = '10112011';
 
-    async function saveCatalogToGitHub(updatedCatalog) {
-      const token = localStorage.getItem("aotr_gh_token") || document.getElementById("githubTokenInput").value.trim();
-      if (!token) {
-        showAdminStatus("Cole seu GitHub Token acima e clique em 'Salvar Token' primeiro.", "#ef4444");
-        return false;
-      }
+        const GITHUB_OWNER = 'nico-9811';
+        const GITHUB_REPO = 'tradeorganizer';
+        const CATALOG_FILE = 'items.json';
 
-      showAdminStatus("Salvando no GitHub...", "#38bdf8");
-
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CATALOG_FILE}`;
-      let sha = null;
-
-      try {
-        const getRes = await fetch(apiUrl, {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-        if (getRes.ok) {
-          const data = await getRes.json();
-          sha = data.sha;
-        }
-
-        const jsonContent = JSON.stringify(updatedCatalog, null, 2);
-        const encodedContent = btoa(unescape(encodeURIComponent(jsonContent)));
-
-        const body = {
-          message: "Atualizar catálogo de itens",
-          content: encodedContent
+        const RARITY_CONFIG = {
+            divino: { label: 'Divino', weight: 7, frameClass: 'frame-divino', shadeClass: 'shade-divino', badgeClass: 'badge-divino' },
+            mitico: { label: 'Mítico', weight: 6, frameClass: 'frame-mitico', shadeClass: 'shade-mitico', badgeClass: 'badge-mitico' },
+            lendario: { label: 'Lendário', weight: 5, frameClass: 'frame-lendario', shadeClass: 'shade-lendario', badgeClass: 'badge-lendario' },
+            epico: { label: 'Épico', weight: 4, frameClass: 'frame-epico', shadeClass: 'shade-epico', badgeClass: 'badge-epico' },
+            raro: { label: 'Raro', weight: 3, frameClass: 'frame-raro', shadeClass: 'shade-raro', badgeClass: 'badge-raro' },
+            incomum: { label: 'Incomum', weight: 2, frameClass: 'frame-incomum', shadeClass: 'shade-incomum', badgeClass: 'badge-incomum' },
+            comum: { label: 'Comum', weight: 1, frameClass: 'frame-comum', shadeClass: 'shade-comum', badgeClass: 'badge-comum' }
         };
-        if (sha) body.sha = sha;
 
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
+        let userItems = [];
+        let globalCatalog = [];
+        let scrollToKeyRate = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setupListeners();
+            loadGlobalCatalog();
+            renderUserList();
         });
 
-        if (!putRes.ok) {
-          const errData = await putRes.json();
-          showAdminStatus(`Erro GitHub: ${errData.message || putRes.status}`, "#ef4444");
-          return false;
+        function loadState() {
+            try {
+                const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
+                if (savedItems) userItems = JSON.parse(savedItems);
+                const savedRate = localStorage.getItem(STORAGE_RATE_KEY);
+                if (savedRate !== null && !isNaN(parseInt(savedRate, 10))) {
+                    scrollToKeyRate = Math.max(0, parseInt(savedRate, 10));
+                    document.getElementById('scroll-rate-input').value = scrollToKeyRate;
+                }
+            } catch (e) {
+                userItems = [];
+            }
         }
 
-        globalCatalog = updatedCatalog;
-        renderCatalogSearch();
-        renderAdminCatalog();
-        syncUserListWithCatalog();
-        showAdminStatus("Salvo no GitHub! Pode levar ~30s para atualizar para todos.", "#34d399");
-        return true;
-      } catch (err) {
-        showAdminStatus("Erro de conexão ao salvar no GitHub.", "#ef4444");
-        return false;
-      }
-    }
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(userItems));
+                localStorage.setItem(STORAGE_RATE_KEY, scrollToKeyRate.toString());
+            } catch (e) {}
+        }
 
-    document.getElementById("addCatalogItemBtn").onclick = async () => {
-      const name = document.getElementById("newItemName").value.trim();
-      const img = document.getElementById("newItemImg").value.trim();
-      const rarity = document.getElementById("newItemRarity").value;
-      const value = parseFloat(document.getElementById("newItemValue").value);
-      const currency = document.getElementById("newItemCurrency").value;
+        async function loadGlobalCatalog() {
+            try {
+                const res = await fetch(`./${CATALOG_FILE}?t=${Date.now()}`);
+                if (res.ok) {
+                    globalCatalog = await res.json();
+                } else {
+                    globalCatalog = [];
+                }
+            } catch (e) {
+                globalCatalog = [];
+            }
+            syncUserItemsWithCatalog();
+            renderCatalogSearch();
+            renderAdminCatalog();
+        }
 
-      if (!name) {
-        showAdminStatus("Digite o nome do item.", "#ef4444");
-        return;
-      }
-      if (!img) {
-        showAdminStatus("Adicione a URL da imagem do item.", "#ef4444");
-        return;
-      }
-      if (isNaN(value) || value < 0) {
-        showAdminStatus("Digite um valor válido.", "#ef4444");
-        return;
-      }
+        function syncUserItemsWithCatalog() {
+            if (globalCatalog.length === 0) return;
+            let updated = false;
+            userItems = userItems.map(uItem => {
+                const found = globalCatalog.find(c => c.id === uItem.id || c.name.toLowerCase() === uItem.name.toLowerCase());
+                if (found) {
+                    updated = true;
+                    return {
+                        ...uItem,
+                        id: found.id || uItem.id,
+                        name: found.name,
+                        rarity: found.rarity,
+                        value: found.value,
+                        unit: found.unit,
+                        image: found.image || uItem.image || ''
+                    };
+                }
+                return uItem;
+            });
+            if (updated) {
+                saveState();
+                renderUserList();
+            }
+        }
 
-      const btn = document.getElementById("addCatalogItemBtn");
-      btn.disabled = true;
+        function setupListeners() {
+            const rateInput = document.getElementById('scroll-rate-input');
+            rateInput.addEventListener('input', (e) => {
+                const cleaned = e.target.value.replace(/\D/g, '');
+                e.target.value = cleaned;
+                const val = parseInt(cleaned, 10);
+                scrollToKeyRate = isNaN(val) ? 0 : val;
+                saveState();
+                renderUserList();
+            });
 
-      const newItem = {
-        id: Date.now().toString(),
-        name,
-        img,
-        rarity,
-        value,
-        currency
-      };
+            document.getElementById('catalog-search-input').addEventListener('input', () => {
+                renderCatalogSearch();
+            });
 
-      const nextCatalog = [...globalCatalog, newItem];
-      const ok = await saveCatalogToGitHub(nextCatalog);
-      if (ok) {
-        document.getElementById("newItemName").value = "";
-        document.getElementById("newItemImg").value = "";
-        document.getElementById("newItemValue").value = "";
-      }
-      btn.disabled = false;
-    };
+            document.getElementById('admin-password-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') verifyAdminPassword();
+            });
 
-    window.deleteCatalogItem = async function(id) {
-      const nextCatalog = globalCatalog.filter(i => i.id !== id);
-      await saveCatalogToGitHub(nextCatalog);
-    };
+            ['search-modal', 'password-modal', 'admin-modal'].forEach(modalId => {
+                document.getElementById(modalId).addEventListener('click', (e) => {
+                    if (e.target.id === modalId) {
+                        document.getElementById(modalId).classList.add('hidden');
+                        document.getElementById(modalId).classList.remove('flex');
+                    }
+                });
+            });
 
-    function renderAdminCatalog() {
-      const list = document.getElementById("adminCatalogList");
-      const count = document.getElementById("adminCatalogCount");
-      count.textContent = globalCatalog.length;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    ['search-modal', 'password-modal', 'admin-modal'].forEach(modalId => {
+                        const m = document.getElementById(modalId);
+                        m.classList.add('hidden');
+                        m.classList.remove('flex');
+                    });
+                }
+            });
+        }
 
-      if (globalCatalog.length === 0) {
-        list.innerHTML = `<div style="color:var(--muted); font-size:12px; text-align:center; padding:12px;">Nenhum item cadastrado ainda.</div>`;
-        return;
-      }
+        function openSearchModal() {
+            document.getElementById('catalog-search-input').value = '';
+            renderCatalogSearch();
+            const modal = document.getElementById('search-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('catalog-search-input').focus(), 50);
+        }
 
-      const sorted = [...globalCatalog].sort((a, b) => (RARITY_ORDER[a.rarity] || 99) - (RARITY_ORDER[b.rarity] || 99));
+        function closeSearchModal() {
+            const modal = document.getElementById('search-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
-      list.innerHTML = sorted.map(item => {
-        const color = RARITY_COLORS[item.rarity] || "#ffffff";
-        const iconUrl = item.currency === "key" ? KEY_IMG : SCROLL_IMG;
-        const itemImgHtml = item.img ? `<img class="item-icon-img" style="width:30px;height:30px;border-color:${color};" src="${item.img}" alt="" />` : `<div style="width:30px;height:30px;border-radius:6px;background:#000;border:1px solid ${color};"></div>`;
-        return `
-          <div class="admin-item-row">
-            <div style="display:flex; align-items:center; gap:10px;">
-              ${itemImgHtml}
-              <div style="display:flex; flex-direction:column; gap:2px;">
-                <strong style="color:#fff;">${item.name}</strong>
-                <span style="color:${color}; font-size:10px; font-weight:700; text-transform:uppercase;">${item.rarity}</span>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span style="display:flex; align-items:center; gap:4px; font-weight:800; color:#34d399;">
-                <img class="currency-icon" style="width:16px;height:16px;" src="${iconUrl}" alt="" />
-                ${formatNumber(item.value)}
-              </span>
-              <button class="btn-remove" style="width:26px;height:26px;font-size:12px;" onclick="deleteCatalogItem('${item.id}')">X</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+        function renderCatalogSearch() {
+            const query = document.getElementById('catalog-search-input').value.trim().toLowerCase();
+            const container = document.getElementById('catalog-results-list');
 
-    loadGlobalCatalog();
-    renderUserList();
-  </script>
+            const filtered = globalCatalog
+                .filter(item => item.name.toLowerCase().includes(query))
+                .sort((a, b) => (RARITY_CONFIG[b.rarity]?.weight || 1) - (RARITY_CONFIG[a.rarity]?.weight || 1));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center">
+                        <p class="text-xs text-neutral-500">Nenhum item encontrado no catálogo global.</p>
+                        <p class="text-[11px] text-neutral-600 mt-1">Peça ao administrador para cadastrar novos itens no painel.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
+                const isScroll = item.unit === 'scrolls';
+                const unitImg = isScroll 
+                    ? `<img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">`
+                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">`;
+                const valColor = isScroll ? 'text-purple-400' : 'text-emerald-400';
+
+                const innerImg = item.image 
+                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover relative z-[1]">
+                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-sm"></i></div>`
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-sm"></i></div>`;
+
+                return `
+                    <div onclick="addCatalogItemToUser('${item.id}')" 
+                        class="bg-[#121216] hover:bg-[#1a1a20] border border-[#222228] rounded-xl p-3 flex items-center justify-between cursor-pointer transition group">
+                        
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="rarity-frame w-11 h-11 ${rarityInfo.frameClass}">
+                                <div class="rarity-frame-inner">
+                                    ${innerImg}
+                                    <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</h4>
+                                    <span class="px-2 py-0.5 rounded border text-[9px] font-bold uppercase ${rarityInfo.badgeClass}">${rarityInfo.label}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 font-bold text-sm ${valColor} shrink-0">
+                            ${unitImg}
+                            <span>${formatNumber(item.value)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addCatalogItemToUser(itemId) {
+            const catalogItem = globalCatalog.find(i => i.id === itemId);
+            if (!catalogItem) return;
+
+            const existing = userItems.find(i => i.id === catalogItem.id || i.name.toLowerCase() === catalogItem.name.toLowerCase());
+            if (existing) {
+                existing.value = catalogItem.value;
+                existing.unit = catalogItem.unit;
+                existing.rarity = catalogItem.rarity;
+                existing.image = catalogItem.image || existing.image;
+            } else {
+                userItems.push({
+                    id: catalogItem.id || Date.now().toString(),
+                    name: catalogItem.name,
+                    rarity: catalogItem.rarity,
+                    value: catalogItem.value,
+                    unit: catalogItem.unit,
+                    image: catalogItem.image || ''
+                });
+            }
+
+            saveState();
+            closeSearchModal();
+            renderUserList();
+            showToast(`"${catalogItem.name}" adicionado à lista!`);
+        }
+
+        function openAdminModal() {
+            if (sessionStorage.getItem('aotr_admin_unlocked') === 'true') {
+                showAdminPanel();
+            } else {
+                document.getElementById('admin-password-input').value = '';
+                document.getElementById('password-error-msg').textContent = '';
+                const pModal = document.getElementById('password-modal');
+                pModal.classList.remove('hidden');
+                pModal.classList.add('flex');
+                setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+            }
+        }
+
+        function closePasswordModal() {
+            const pModal = document.getElementById('password-modal');
+            pModal.classList.add('hidden');
+            pModal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword() {
+            const input = document.getElementById('admin-password-input').value;
+            if (input === ADMIN_PASS) {
+                sessionStorage.setItem('aotr_admin_unlocked', 'true');
+                closePasswordModal();
+                showAdminPanel();
+            } else {
+                document.getElementById('password-error-msg').textContent = 'Senha incorreta.';
+            }
+        }
+
+        function showAdminPanel() {
+            document.getElementById('github-token-input').value = localStorage.getItem(STORAGE_TOKEN_KEY) || '';
+            document.getElementById('admin-status-msg').textContent = '';
+            renderAdminCatalog();
+            const aModal = document.getElementById('admin-modal');
+            aModal.classList.remove('hidden');
+            aModal.classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            const aModal = document.getElementById('admin-modal');
+            aModal.classList.add('hidden');
+            aModal.classList.remove('flex');
+        }
+
+        function saveGitHubToken() {
+            const token = document.getElementById('github-token-input').value.trim();
+            localStorage.setItem(STORAGE_TOKEN_KEY, token);
+            setAdminStatus('Token salvo com sucesso!', 'text-emerald-400');
+        }
+
+        function setAdminStatus(msg, colorClass) {
+            const el = document.getElementById('admin-status-msg');
+            el.textContent = msg;
+            el.className = `text-xs min-h-[16px] ${colorClass}`;
+        }
+
+        async function addCatalogItemToGitHub() {
+            const name = document.getElementById('new-cat-name').value.trim();
+            const rarity = document.getElementById('new-cat-rarity').value;
+            const value = parseFloat(document.getElementById('new-cat-value').value);
+            const unit = document.getElementById('new-cat-unit').value;
+            const image = document.getElementById('new-cat-image').value.trim();
+
+            if (!name || isNaN(value) || value < 0) {
+                setAdminStatus('Preencha o nome e um valor válido.', 'text-red-400');
+                return;
+            }
+
+            const newItem = {
+                id: Date.now().toString(),
+                name,
+                rarity,
+                value,
+                unit,
+                image
+            };
+
+            const updatedCatalog = [...globalCatalog, newItem];
+            const success = await saveCatalogToGitHub(updatedCatalog);
+            if (success) {
+                document.getElementById('new-cat-name').value = '';
+                document.getElementById('new-cat-image').value = '';
+                document.getElementById('new-cat-value').value = '';
+                setAdminStatus('Item cadastrado e salvo no GitHub!', 'text-emerald-400');
+            }
+        }
+
+        async function deleteCatalogItemFromGitHub(id) {
+            const updatedCatalog = globalCatalog.filter(i => i.id !== id);
+            await saveCatalogToGitHub(updatedCatalog);
+        }
+
+        async function saveCatalogToGitHub(newCatalog) {
+            const token = localStorage.getItem(STORAGE_TOKEN_KEY) || document.getElementById('github-token-input').value.trim();
+            if (!token) {
+                setAdminStatus('Cole seu GitHub Token acima e salve primeiro.', 'text-red-400');
+                return false;
+            }
+
+            setAdminStatus('Salvando no GitHub...', 'text-cyan-400');
+            const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CATALOG_FILE}`;
+            let sha = null;
+
+            try {
+                const getRes = await fetch(apiUrl, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/vnd.github+json"
+                    }
+                });
+                if (getRes.ok) {
+                    const data = await getRes.json();
+                    sha = data.sha;
+                }
+
+                const jsonContent = JSON.stringify(newCatalog, null, 2);
+                const encodedContent = btoa(unescape(encodeURIComponent(jsonContent)));
+
+                const body = {
+                    message: "Atualizar catálogo de itens global",
+                    content: encodedContent
+                };
+                if (sha) body.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/vnd.github+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (!putRes.ok) {
+                    const errData = await putRes.json();
+                    setAdminStatus(`Erro GitHub: ${errData.message || putRes.status}`, 'text-red-400');
+                    return false;
+                }
+
+                globalCatalog = newCatalog;
+                renderCatalogSearch();
+                renderAdminCatalog();
+                syncUserItemsWithCatalog();
+                return true;
+            } catch (e) {
+                setAdminStatus('Erro de conexão ao salvar no GitHub.', 'text-red-400');
+                return false;
+            }
+        }
+
+        function renderAdminCatalog() {
+            const listEl = document.getElementById('admin-catalog-list');
+            const countEl = document.getElementById('admin-catalog-count');
+            countEl.textContent = globalCatalog.length;
+
+            if (globalCatalog.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-neutral-500 text-center py-4">Nenhum item cadastrado no catálogo.</div>`;
+                return;
+            }
+
+            const sorted = [...globalCatalog].sort((a, b) => (RARITY_CONFIG[b.rarity]?.weight || 1) - (RARITY_CONFIG[a.rarity]?.weight || 1));
+
+            listEl.innerHTML = sorted.map(item => {
+                const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
+                const isScroll = item.unit === 'scrolls';
+                const unitImg = isScroll 
+                    ? `<img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-3.5 h-3.5 object-contain rounded">`
+                    : `<img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-3.5 h-3.5 object-contain rounded">`;
+
+                const thumb = item.image 
+                    ? `<img src="${item.image}" alt="" class="w-full h-full object-cover relative z-[1]">`
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]"><i class="fa-solid fa-cube text-xs"></i></div>`;
+
+                return `
+                    <div class="bg-black border border-[#222228] rounded-xl p-2.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="rarity-frame w-9 h-9 ${rarityInfo.frameClass}">
+                                <div class="rarity-frame-inner">
+                                    ${thumb}
+                                    <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</span>
+                                    <span class="px-1.5 py-0.2 rounded border text-[8px] font-bold uppercase ${rarityInfo.badgeClass}">${rarityInfo.label}</span>
+                                </div>
+                                <div class="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
+                                    ${unitImg}
+                                    <span>${formatNumber(item.value)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="deleteCatalogItemFromGitHub('${item.id}')" title="Excluir item"
+                            class="w-7 h-7 rounded-lg bg-[#15151a] hover:bg-red-950/60 border border-[#252530] text-neutral-400 hover:text-red-400 flex items-center justify-center text-xs transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderUserList() {
+            const listContainer = document.getElementById('items-list');
+            const totalKeysEl = document.getElementById('total-keys-display');
+            const totalScrollsEl = document.getElementById('total-scrolls-display');
+            const countLabelEl = document.getElementById('items-count-label');
+
+            const sortedItems = [...userItems].sort((a, b) => {
+                const weightA = RARITY_CONFIG[a.rarity]?.weight || 1;
+                const weightB = RARITY_CONFIG[b.rarity]?.weight || 1;
+
+                if (weightB !== weightA) {
+                    return weightB - weightA;
+                }
+
+                const keysA = a.unit === 'scrolls' ? a.value * scrollToKeyRate : a.value;
+                const keysB = b.unit === 'scrolls' ? b.value * scrollToKeyRate : b.value;
+                return keysB - keysA;
+            });
+
+            let totalKeys = 0;
+            sortedItems.forEach(item => {
+                if (item.unit === 'scrolls') {
+                    totalKeys += item.value * scrollToKeyRate;
+                } else {
+                    totalKeys += item.value;
+                }
+            });
+
+            const totalScrolls = scrollToKeyRate > 0 ? (totalKeys / scrollToKeyRate) : 0;
+
+            totalKeysEl.textContent = formatNumber(totalKeys);
+            totalScrollsEl.textContent = formatNumber(totalScrolls);
+            countLabelEl.textContent = `${sortedItems.length} ${sortedItems.length === 1 ? 'item' : 'itens'}`;
+
+            if (sortedItems.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-[#0f0f12] border border-dashed border-[#222222] rounded-2xl py-16 px-6 text-center mt-2">
+                        <div class="w-12 h-12 rounded-2xl bg-black border border-[#222222] flex items-center justify-center mx-auto mb-3 text-neutral-500">
+                            <i class="fa-solid fa-layer-group text-lg"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-neutral-300">Sua lista está vazia</p>
+                        <p class="text-xs text-neutral-500 mt-1 max-w-xs mx-auto">
+                            Clique no botão <span class="text-white font-semibold">"+ item"</span> no canto superior esquerdo para adicionar seus itens de trade.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = sortedItems.map(item => {
+                const rarityInfo = RARITY_CONFIG[item.rarity] || RARITY_CONFIG.comum;
+                const isScroll = item.unit === 'scrolls';
+                const convertedKeys = isScroll ? item.value * scrollToKeyRate : item.value;
+
+                const innerContentHtml = item.image 
+                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" 
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            class="w-full h-full object-cover relative z-[1]">
+                       <div style="display:none;" class="w-full h-full items-center justify-center text-neutral-500 relative z-[1]">
+                            <i class="fa-solid fa-cube text-lg"></i>
+                       </div>`
+                    : `<div class="w-full h-full flex items-center justify-center text-neutral-500 relative z-[1]">
+                            <i class="fa-solid fa-cube text-lg"></i>
+                       </div>`;
+
+                const imageHtml = `
+                    <div class="rarity-frame w-[58px] h-[58px] sm:w-[62px] sm:h-[62px] ${rarityInfo.frameClass}">
+                        <div class="rarity-frame-inner">
+                            ${innerContentHtml}
+                            <div class="rarity-shade-overlay ${rarityInfo.shadeClass}"></div>
+                        </div>
+                    </div>
+                `;
+
+                const valueHtml = isScroll
+                    ? `<div class="text-right">
+                            <div class="text-sm font-bold text-purple-400 flex items-center justify-end gap-1.5">
+                                <img src="https://aotrevolution.com/originals/webp/Memory%20Scroll.webp" alt="Scroll" class="w-4 h-4 object-contain rounded">
+                                <span>${formatNumber(item.value)}</span>
+                            </div>
+                            <div class="text-[11px] text-neutral-500 font-medium flex items-center justify-end gap-1">
+                                <span>&approx;</span>
+                                <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-3.5 h-3.5 object-contain rounded">
+                                <span>${formatNumber(convertedKeys)}</span>
+                            </div>
+                       </div>`
+                    : `<div class="text-right">
+                            <div class="text-sm font-bold text-emerald-400 flex items-center justify-end gap-1.5">
+                                <img src="https://aotrevolution.com/originals/webp/Emperor's%20Key.webp" alt="Chave" class="w-4 h-4 object-contain rounded">
+                                <span>${formatNumber(item.value)}</span>
+                            </div>
+                       </div>`;
+
+                return `
+                    <div class="bg-[#0b0b0e] hover:bg-[#111116] border border-[#1e1e24] rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 transition group">
+                        
+                        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                            ${imageHtml}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(item.name)}</h3>
+                                    <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${rarityInfo.badgeClass}">
+                                        ${rarityInfo.label}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                            ${valueHtml}
+                            
+                            <button onclick="removeUserItem('${item.id}')" title="Remover item"
+                                class="w-8 h-8 rounded-xl bg-black hover:bg-red-950/80 border border-[#222228] hover:border-red-500/50 text-neutral-400 hover:text-red-400 font-bold text-xs flex items-center justify-center transition active:scale-90">
+                                X
+                            </button>
+                        </div>
+
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeUserItem(id) {
+            userItems = userItems.filter(i => i.id !== id);
+            saveState();
+            renderUserList();
+        }
+
+        function formatNumber(num) {
+            if (isNaN(num)) return '0';
+            return Number.isInteger(num) ? num.toString() : num.toFixed(1).replace(/\.0$/, '');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-[#0f0f12] border border-[#2a2a30] text-neutral-200 text-xs font-medium px-4 py-2.5 rounded-xl shadow-2xl transition-all duration-300 opacity-0 translate-y-2';
+            toast.textContent = msg;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+    </script>
 </body>
 </html>
