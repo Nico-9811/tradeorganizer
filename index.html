@@ -261,7 +261,7 @@
         <div id="items-list" class="flex flex-col gap-2.5"></div>
     </main>
 
-    <!-- Modal de Busca com o Filtro de Raridade Solicitado -->
+    <!-- Modal de Busca com o Select de Raridade Customizado -->
     <div id="search-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-[#0f0f12] border border-[#222222] rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col max-h-[85vh]">
             <div class="flex items-center justify-between pb-4 border-b border-[#222222]">
@@ -270,15 +270,19 @@
                     <span>Adicionar Item à Lista</span>
                 </h2>
 
-                <!-- Caixinha de Filtro de Raridade no Estilo do Contador -->
-                <div class="flex items-center bg-[#15151a] border border-[#252530] rounded-xl overflow-hidden">
-                    <button onclick="changeRarityFilter(-1)" class="w-7 h-7 flex items-center justify-center text-neutral-400 hover:text-white hover:bg-[#22222c] transition text-xs font-bold" title="Raridade anterior">
-                        -
-                    </button>
-                    <span id="rarity-filter-display" class="px-3 text-center text-xs font-bold text-white select-none min-w-[75px]">Todas</span>
-                    <button onclick="changeRarityFilter(1)" class="w-7 h-7 flex items-center justify-center text-neutral-400 hover:text-white hover:bg-[#22222c] transition text-xs font-bold" title="Próxima raridade">
-                        +
-                    </button>
+                <!-- Select de Filtro de Raridade com cores dinâmicas -->
+                <div class="relative">
+                    <select id="rarity-filter-select" onchange="onRarityFilterChange()" 
+                        class="bg-[#15151a] border border-[#252530] rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-neutral-500 transition cursor-pointer">
+                        <option value="todas" class="text-white bg-[#15151a]" style="color: #ffffff;">Todas</option>
+                        <option value="divino" class="bg-[#15151a]" style="color: #c084fc;">Divino</option>
+                        <option value="mitico" class="bg-[#15151a]" style="color: #ef4444;">Mítico</option>
+                        <option value="lendario" class="bg-[#15151a]" style="color: #f59e0b;">Lendário</option>
+                        <option value="epico" class="bg-[#15151a]" style="color: #d8b4fe;">Épico</option>
+                        <option value="raro" class="bg-[#15151a]" style="color: #93c5fd;">Raro</option>
+                        <option value="incomum" class="bg-[#15151a]" style="color: #86efac;">Incomum</option>
+                        <option value="comum" class="bg-[#15151a]" style="color: #9ca3af;">Comum</option>
+                    </select>
                 </div>
 
                 <button onclick="closeSearchModal()" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1a1a20] flex items-center justify-center transition">
@@ -425,18 +429,14 @@
         const CATALOG_FILE = 'items.json';
 
         const RARITY_CONFIG = {
-            divino: { label: 'Divino', weight: 7, frameClass: 'frame-divino', shadeClass: 'shade-divino', badgeClass: 'badge-divino' },
-            mitico: { label: 'Mítico', weight: 6, frameClass: 'frame-mitico', shadeClass: 'shade-mitico', badgeClass: 'badge-mitico' },
-            lendario: { label: 'Lendário', weight: 5, frameClass: 'frame-lendario', shadeClass: 'shade-lendario', badgeClass: 'badge-lendario' },
-            epico: { label: 'Épico', weight: 4, frameClass: 'frame-epico', shadeClass: 'shade-epico', badgeClass: 'badge-epico' },
-            raro: { label: 'Raro', weight: 3, frameClass: 'frame-raro', shadeClass: 'shade-raro', badgeClass: 'badge-raro' },
-            incomum: { label: 'Incomum', weight: 2, frameClass: 'frame-incomum', shadeClass: 'shade-incomum', badgeClass: 'badge-incomum' },
-            comum: { label: 'Comum', weight: 1, frameClass: 'frame-comum', shadeClass: 'shade-comum', badgeClass: 'badge-comum' }
+            divino: { label: 'Divino', weight: 7, color: '#c084fc', frameClass: 'frame-divino', shadeClass: 'shade-divino', badgeClass: 'badge-divino' },
+            mitico: { label: 'Mítico', weight: 6, color: '#ef4444', frameClass: 'frame-mitico', shadeClass: 'shade-mitico', badgeClass: 'badge-mitico' },
+            lendario: { label: 'Lendário', weight: 5, color: '#f59e0b', frameClass: 'frame-lendario', shadeClass: 'shade-lendario', badgeClass: 'badge-lendario' },
+            epico: { label: 'Épico', weight: 4, color: '#d8b4fe', frameClass: 'frame-epico', shadeClass: 'shade-epico', badgeClass: 'badge-epico' },
+            raro: { label: 'Raro', weight: 3, color: '#93c5fd', frameClass: 'frame-raro', shadeClass: 'shade-raro', badgeClass: 'badge-raro' },
+            incomum: { label: 'Incomum', weight: 2, color: '#86efac', frameClass: 'frame-incomum', shadeClass: 'shade-incomum', badgeClass: 'badge-incomum' },
+            comum: { label: 'Comum', weight: 1, color: '#9ca3af', frameClass: 'frame-comum', shadeClass: 'shade-comum', badgeClass: 'badge-comum' }
         };
-
-        // Opções de filtro para o seletor (Todas + do mais raro para o menos raro)
-        const RARITY_FILTER_OPTIONS = ['todas', 'divino', 'mitico', 'lendario', 'epico', 'raro', 'incomum', 'comum'];
-        let currentRarityFilterIndex = 0; // Começa em 'todas'
 
         let userItems = [];
         let globalCatalog = [];
@@ -552,26 +552,26 @@
             });
         }
 
-        function changeRarityFilter(direction) {
-            currentRarityFilterIndex = (currentRarityFilterIndex + direction + RARITY_FILTER_OPTIONS.length) % RARITY_FILTER_OPTIONS.length;
-            updateRarityFilterDisplay();
+        function onRarityFilterChange() {
+            updateSelectColor();
             renderCatalogSearch();
         }
 
-        function updateRarityFilterDisplay() {
-            const currentKey = RARITY_FILTER_OPTIONS[currentRarityFilterIndex];
-            const displayEl = document.getElementById('rarity-filter-display');
-            if (currentKey === 'todas') {
-                displayEl.textContent = 'Todas';
-            } else {
-                displayEl.textContent = RARITY_CONFIG[currentKey]?.label || currentKey;
+        function updateSelectColor() {
+            const selectEl = document.getElementById('rarity-filter-select');
+            const val = selectEl.value;
+            if (val === 'todas') {
+                selectEl.style.color = '#ffffff';
+            } else if (RARITY_CONFIG[val]) {
+                selectEl.style.color = RARITY_CONFIG[val].color;
             }
         }
 
         function openSearchModal() {
             document.getElementById('catalog-search-input').value = '';
-            currentRarityFilterIndex = 0; // Reseta para "Todas" ao abrir
-            updateRarityFilterDisplay();
+            const selectEl = document.getElementById('rarity-filter-select');
+            selectEl.value = 'todas';
+            updateSelectColor();
             renderCatalogSearch();
             const modal = document.getElementById('search-modal');
             modal.classList.remove('hidden');
@@ -588,7 +588,7 @@
         function renderCatalogSearch() {
             const query = document.getElementById('catalog-search-input').value.trim().toLowerCase();
             const container = document.getElementById('catalog-results-list');
-            const activeFilterRarity = RARITY_FILTER_OPTIONS[currentRarityFilterIndex];
+            const activeFilterRarity = document.getElementById('rarity-filter-select').value;
 
             const filtered = globalCatalog
                 .filter(item => {
