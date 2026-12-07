@@ -422,5 +422,13 @@
     "value": 45,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/onikiri-spear-equipment.webp"
+  },
+  {
+    "id": "1796670569205",
+    "name": "Nine Tails Attire",
+    "rarity": "lendario",
+    "value": 360,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/nine-tail-s-attire.webp"
   }
 ]
