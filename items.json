@@ -382,5 +382,13 @@
     "value": 3,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/Attack%20Shard.webp"
+  },
+  {
+    "id": "1796670337508",
+    "name": "Ascendant Ticket",
+    "rarity": "lendario",
+    "value": 30,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/Ascendant%20Ticket.webp"
   }
 ]
