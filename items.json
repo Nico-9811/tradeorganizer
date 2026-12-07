@@ -414,5 +414,13 @@
     "value": 45,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/onikiri-spear-gear.webp"
+  },
+  {
+    "id": "1796670444382",
+    "name": "Onikiri Spear Equipment",
+    "rarity": "lendario",
+    "value": 45,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/onikiri-spear-equipment.webp"
   }
 ]
