@@ -406,5 +406,13 @@
     "value": 72,
     "unit": "keys",
     "image": "https://aotrevolution.com/originals/webp/deus-ex-machina-spear-equipment.webp"
+  },
+  {
+    "id": "1796670433232",
+    "name": "Onikiri Spear Gear",
+    "rarity": "lendario",
+    "value": 45,
+    "unit": "keys",
+    "image": "https://aotrevolution.com/originals/webp/onikiri-spear-gear.webp"
   }
 ]
